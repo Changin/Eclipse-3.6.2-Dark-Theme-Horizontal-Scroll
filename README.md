@@ -1,11 +1,13 @@
 # eclip: Eclipse 3.6.2 다크 테마 + Shift 휠 가로 스크롤
 
+[English](#english) | 한국어
+
 CSS 테마가 없는 Eclipse 3.6.2(Helios, Windows 32bit)에 다크 모드를 입히는 플러그인과,
 편집기와 탐색기에서 Shift + 마우스 휠로 가로 스크롤하게 해 주는 플러그인입니다.
 두 플러그인 모두 `dropins` 폴더에 jar 하나만 넣으면 되고, Java 5 바이트코드로 빌드해서
 Eclipse가 어떤 자바(5 ~ 21)로 돌아도 로드됩니다.
 
-| 전 | 후 |
+| 전 (기본 화면) | 후 (eclip.darktheme) |
 |---|---|
 | ![기본 화면](dist/screenshots/before-white.png) | ![다크 테마](dist/screenshots/after-editor.png) |
 
@@ -129,3 +131,127 @@ ECJ로 `-source 1.5 -target 1.5` 컴파일하고(class 버전 49), ECJ가 없거
 | `-Declip.darkcells=off` | 표·트리 칸의 배경색, 칸 안의 입력 컨트롤 |
 
 가로 스크롤은 Window > Preferences > General > Startup and Shutdown 에서 끕니다.
+
+---
+
+## English
+
+Two plugins for Eclipse 3.6.2 (Helios, Windows 32-bit), which predates the CSS theming added in Eclipse 4.x:
+
+- **eclip.darktheme**: a dark theme for the workbench, editors and views.
+- **eclip.hscroll**: Shift + mouse wheel scrolls sideways in editors and tree views.
+
+Each plugin is a single jar you drop into the `dropins` folder. Both are built as Java 5 bytecode,
+so they load whichever Java (5 to 21) runs Eclipse.
+
+| Before (stock) | After (eclip.darktheme) |
+|---|---|
+| ![Stock Eclipse](dist/screenshots/before-white.png) | ![Dark theme](dist/screenshots/after-editor.png) |
+
+The detailed guides in `dist/` are in Korean.
+
+### eclip.darktheme
+
+- Editor background and text, syntax colours for Java, C/C++ (CDT) and XML (WTP, including `.xsql`),
+  content assist popups, consoles
+- Trees, tables and backgrounds of views (Package Explorer, Outline, Problems, ...), tabs, scroll bars
+- Text colours that other plugins chose for a light background (blue file names, the Ant console's blue and
+  black messages, ...) are redrawn in a lighter shade of the same hue, only when their WCAG contrast
+  ratio is below 4.5:1
+- Toolbar drop-down arrows, text boxes, combos and check boxes, table header rows and grid lines,
+  date pickers and calendars, form editors (PDE and others), change highlighting in Compare editors
+- Light background colours that plugins give individual table and tree cells (white input cells,
+  yellow required fields, ...) and the controls inside cells become dark colours of the same hue
+
+On first start the plugin selects its "Eclip Dark" theme and writes the editor and syntax colour
+preferences once. Colours you change afterwards are kept.
+
+### eclip.hscroll
+
+- Shift + wheel up scrolls left, Shift + wheel down scrolls right, by the same distance as one vertical wheel step
+- Works in text editors (Java, C, XML, plain text) and tree views (Package Explorer, Project Explorer,
+  Navigator, C/C++ Projects, ...)
+- Editors use only public SWT API; trees use SWT internals (32-bit). Installed and removed independently of the dark theme
+
+### Install
+
+1. Close Eclipse.
+2. Copy the jar(s) from [`dist/`](dist) into `<Eclipse folder>\dropins\`:
+   `eclip.darktheme_1.0.0.jar` (dark theme) and/or `eclip.hscroll_1.0.0.jar` (horizontal scroll).
+3. Start Eclipse once with `eclipse.exe -clean`.
+
+`dist\install-dark-theme.ps1 -EclipseHome "D:\eclipse"` copies the dark theme jar for you.
+Where plugins can't be installed, importing `dist/eclip-dark.epf` (File > Import > Preferences)
+darkens the editor and syntax colours only.
+
+To uninstall, delete the jar from `dropins` and start once with `eclipse.exe -clean`.
+
+### Requirements
+
+| | |
+|---|---|
+| Eclipse | 3.6.2 (Helios) 32-bit. Tested with the SDK, the Java EE package and CDT 7.0.2 |
+| Windows | Tested on Windows 11. Dark scroll bars and input fields need Windows 10 1809 or later |
+| Java | 5 or later (tested with OpenJDK 21 32-bit) |
+
+Known limits: Windows draws the title bar, the main menu bar and dialogs (Preferences, wizards, ...),
+so they stay light. Windows 10 and 64-bit Eclipse have not been tested.
+
+### Turning features off
+
+Add a line under `-vmargs` in `eclipse.ini`:
+
+| Option | Turns off |
+|---|---|
+| `-Declip.darktheme=off` | the whole dark theme |
+| `-Declip.darkscrollbars=off` | dark scroll bars |
+| `-Declip.readablecolors=off` | text colour correction in trees, tables, consoles and forms |
+| `-Declip.darktoolbars=off` | toolbar drop-down arrows |
+| `-Declip.darkinputs=off` | input fields and check boxes |
+| `-Declip.darktables=off` | table header rows and grid lines |
+| `-Declip.darkframes=off` | 2px control borders |
+| `-Declip.darkcontrols=off` | date fields, calendars, sliders, scales, push buttons |
+| `-Declip.darkforms=off` | form editors |
+| `-Declip.darkcells=off` | cell background colours and controls inside table/tree cells |
+
+Horizontal scrolling is turned off in Window > Preferences > General > Startup and Shutdown.
+
+### Repository layout
+
+```
+plugin/           dark theme plugin source (plugin.xml, MANIFEST.MF, src/)
+plugin-hscroll/   horizontal scroll plugin source
+plugin-verify/    test-only plugin (test views, colour dumps; not shipped)
+dist/             release files: jars, epf, install script, guides, screenshots
+scripts/          PowerShell scripts for building, testing, measuring, deploying
+research/         investigation scripts and SWT probe sources
+testproj/         sample files used by the tests (.java, .c, .xsql, ...)
+NOTES.md          work notes (Korean): findings, design, test method and results
+```
+
+### Building
+
+You need an Eclipse 3.6.2 SDK 32-bit install (for the compile classpath), a JDK with `jar.exe`
+(development used Liberica JDK 21.0.4 32-bit), and ECJ, which `scripts\get-ecj.ps1` downloads from
+Maven Central into `tools\` and verifies by SHA-1.
+
+```powershell
+# dark theme -> dist\eclip.darktheme_1.0.0.jar
+powershell -ExecutionPolicy Bypass -File scripts\build-plugin.ps1 `
+  -EclipseHome "D:\eclipse-SDK-3.6.2-win32\eclipse" -Jdk "D:\jdk-21"
+
+# horizontal scroll -> dist\eclip.hscroll_1.0.0.jar
+powershell -ExecutionPolicy Bypass -File scripts\build-plugin.ps1 `
+  -EclipseHome "D:\eclipse-SDK-3.6.2-win32\eclipse" -Jdk "D:\jdk-21" `
+  -PluginDir plugin-hscroll -JarName eclip.hscroll_1.0.0.jar -LogName build-hscroll-log.txt
+```
+
+The build compiles with ECJ at `-source 1.5 -target 1.5` (class version 49) and falls back to
+`javac --release 8` if ECJ is missing or fails.
+
+### Testing
+
+Tests run in separate copies of Eclipse with fresh workspaces. Each feature is captured with the
+feature off (or the previous jar) and on, in the same scene. Colours and contrast are measured from
+screen pixels, and whole-window pixel diffs check that only the intended areas changed. The Eclipse
+`.log` is checked for errors from the plugins. Scripts: `scripts\run-*-tests.ps1`; results: [NOTES.md](NOTES.md).
