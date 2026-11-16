@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------
+# 시험용 Eclipse 설치본 (Eclipse 배포판 복사본, 약 530 MB)
+#   다시 만들기: scripts\cdt-setup.ps1 + cdt-dropins.ps1, scripts\xsql-setup.ps1
+# ---------------------------------------------------------------
+/cdt-test/
+/xsql-test/
+*.zip
+
+# ---------------------------------------------------------------
+# 빌드 도구와 빌드 중간 결과
+#   ECJ 받기: scripts\get-ecj.ps1 (Maven Central, SHA-1 확인)
+# ---------------------------------------------------------------
+/tools/*.jar
+/plugin/build/
+/plugin-hscroll/build/
+/plugin-verify/build/
+*.class
+
+# ---------------------------------------------------------------
+# research: 시험 때마다 새로 생기는 로그·측정값·스크린샷, Eclipse 에서
+# 뽑아 온 소스/클래스/plugin.xml 은 올리지 않음.
+# 직접 작성한 스크립트·프로브 소스·색상 정의 목록만 올림.
+# ---------------------------------------------------------------
+/research/*
+!/research/*.ps1
+!/research/probe-swt/
+!/research/probe-plugin/
+!/research/colordefs.txt
+/research/probe-*/bin/
+
+# ---------------------------------------------------------------
+# 시험 실행 때 생기는 Eclipse 워크스페이스, 시험 스크립트가 만드는 시험 프로젝트
+#   testproj/hscroll-tree: scripts\run-hscroll-tree-tests.ps1 이 없으면 다시 만듦
+# ---------------------------------------------------------------
+test-ws-*/
+proj-*/
+/testproj/hscroll-tree/
+.metadata/
+*.log
+
+# ---------------------------------------------------------------
+# OS / 편집기
+# ---------------------------------------------------------------
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~

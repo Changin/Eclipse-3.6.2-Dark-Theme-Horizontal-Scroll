@@ -1,0 +1,15 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Eclip Dark Theme
+Bundle-SymbolicName: eclip.darktheme;singleton:=true
+Bundle-Version: 1.0.0
+Bundle-Vendor: eclip
+Bundle-RequiredExecutionEnvironment: J2SE-1.5
+Require-Bundle: org.eclipse.ui,
+ org.eclipse.ui.workbench,
+ org.eclipse.core.runtime,
+ org.eclipse.equinox.preferences,
+ org.eclipse.swt,
+ org.eclipse.ui.forms;resolution:=optional
+Import-Package: org.osgi.service.prefs
+Bundle-ActivationPolicy: lazy

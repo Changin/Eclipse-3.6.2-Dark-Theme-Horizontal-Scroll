@@ -1,0 +1,100 @@
+﻿
+plugin                   id                                                                       value                           defaults editable
+------                   --                                                                       -----                           -------- --------
+org.eclipse.compare      CONFLICTING_COLOR                                                        COLOR_RED                                        
+org.eclipse.compare      INCOMING_COLOR                                                           COLOR_BLUE                                       
+org.eclipse.compare      OUTGOING_COLOR                                                           COLOR_BLACK                                      
+org.eclipse.compare      RESOLVED_COLOR                                                           COLOR_GREEN                                      
+org.eclipse.debug.ui     org.eclipse.debug.ui.console.background                                  255,255,255                              false   
+org.eclipse.debug.ui     org.eclipse.debug.ui.console.stream.err                                  255,0,0                                  false   
+org.eclipse.debug.ui     org.eclipse.debug.ui.console.stream.in                                   0,200,125                                false   
+org.eclipse.debug.ui     org.eclipse.debug.ui.console.stream.out                                  0,0,0                                    false   
+org.eclipse.debug.ui     THEME:org.eclipse.ui.ide.systemDefault                                                                                    
+org.eclipse.jdt.debug.ui org.eclipse.jdt.debug.ui.InDeadlockColor                                 COLOR_RED                                true    
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.abstractMethodInvocationHighlighting                  0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.annotationElementReferenceHighlighting                0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.annotationHighlighting                                100,100,100                              false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.autoboxingHighlighting                                171,48,0                                 false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.classHighlighting                                     0,80,50                                  false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.ColoredLabels.inherited                               COLOR_DARK_BLUE                                  
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.ColoredLabels.match_highlight                         206,204,247                                      
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.ColoredLabels.writeaccess_highlight                   240,216,168                                      
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.content_assist_completion_replacement_background      255,255,0                                false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.content_assist_completion_replacement_foreground      255,0,0                                  false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.content_assist_parameters_background                  255,255,255                              false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.content_assist_parameters_foreground                  0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.DeclarationView.backgroundColor                       COLOR_INFO_BACKGROUND                            
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.deprecatedMemberHighlighting                          0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.enumHighlighting                                      100,70,50                                false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.fieldHighlighting                                     0,0,192                                  false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.inheritedMethodInvocationHighlighting                 0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.interfaceHighlighting                                 50,63,112                                false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_bracket                                          0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_comment_task_tag                                 127,159,191                              false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_default                                          0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_doc_default                                      63,95,191                                false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_doc_keyword                                      127,159,191                              false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_doc_link                                         63,63,191                                false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_doc_tag                                          127,127,159                              false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_keyword                                          127,0,85                                 false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_keyword_return                                   127,0,85                                 false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_multi_line_comment                               63,127,95                                false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_operator                                         0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_single_line_comment                              63,127,95                                false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.java_string                                           42,0,255                                 false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.JavadocView.backgroundColor                           COLOR_INFO_BACKGROUND                            
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.localVariableDeclarationHighlighting                  0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.localVariableHighlighting                             0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.matchingBracketsColor                                 192,192,192                              false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.methodDeclarationHighlighting                         0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.methodDeclarationNameHighlighting                     0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.methodHighlighting                                    0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.numberHighlighting                                    42,0,255                                 false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.parameterVariableHighlighting                         0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.pf_coloring_argument                                  127,0,85                                 false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.pf_coloring_assignment                                0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.pf_coloring_comment                                   63,127,95                                false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.pf_coloring_key                                       0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.pf_coloring_value                                     42,0,255                                 false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.staticFieldHighlighting                               0,0,192                                  false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.staticFinalFieldHighlighting                          0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.staticMethodInvocationHighlighting                    0,0,0                                    false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.typeArgumentHighlighting                              13,100,0                                 false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.typeParameterHighlighting                             100,70,50                                false   
+org.eclipse.jdt.ui       org.eclipse.jdt.ui.typeVariableDeclarationHighlighting                   100,70,50                                false   
+org.eclipse.jdt.ui       THEME:org.eclipse.ui.ide.systemDefault                                                                                    
+org.eclipse.team.cvs.ui  org.eclipse.team.cvs.ui.fontsandcolors.cvshistorypagecategories          COLOR_LIST_FOREGROUND                            
+org.eclipse.team.cvs.ui  org.eclipse.team.cvs.ui.fontsandcolors.ignored_resource_background_color COLOR_LIST_BACKGROUND                            
+org.eclipse.team.cvs.ui  org.eclipse.team.cvs.ui.fontsandcolors.ignored_resource_foreground_color COLOR_LIST_FOREGROUND                            
+org.eclipse.team.cvs.ui  org.eclipse.team.cvs.ui.fontsandcolors.outgoing_change_background_color  COLOR_LIST_BACKGROUND                            
+org.eclipse.team.cvs.ui  org.eclipse.team.cvs.ui.fontsandcolors.outgoing_change_foreground_color  COLOR_LIST_FOREGROUND                            
+org.eclipse.ui           ACTIVE_HYPERLINK_COLOR                                                   COLOR_BLUE                                       
+org.eclipse.ui           CONTENT_ASSIST_BACKGROUND_COLOR                                          COLOR_LIST_BACKGROUND                            
+org.eclipse.ui           CONTENT_ASSIST_FOREGROUND_COLOR                                          COLOR_LIST_FOREGROUND                            
+org.eclipse.ui           COUNTER_COLOR                                                            0,127,174                                        
+org.eclipse.ui           DECORATIONS_COLOR                                                        149,125,71                                       
+org.eclipse.ui           ERROR_COLOR                                                              COLOR_RED                                        
+org.eclipse.ui           HYPERLINK_COLOR                                                          COLOR_DARK_BLUE                                  
+org.eclipse.ui           org.eclipse.ui.workbench.ACTIVE_NOFOCUS_TAB_BG_END                       COLOR_TITLE_INACTIVE_BACKGROUND                  
+org.eclipse.ui           org.eclipse.ui.workbench.ACTIVE_NOFOCUS_TAB_BG_START                                                                      
+org.eclipse.ui           org.eclipse.ui.workbench.ACTIVE_NOFOCUS_TAB_TEXT_COLOR                   COLOR_TITLE_INACTIVE_FOREGROUND                  
+org.eclipse.ui           org.eclipse.ui.workbench.ACTIVE_TAB_BG_END                                                                                
+org.eclipse.ui           org.eclipse.ui.workbench.ACTIVE_TAB_BG_START                                                                              
+org.eclipse.ui           org.eclipse.ui.workbench.ACTIVE_TAB_TEXT_COLOR                                                                            
+org.eclipse.ui           org.eclipse.ui.workbench.INACTIVE_TAB_BG_END                             COLOR_WIDGET_BACKGROUND                          
+org.eclipse.ui           org.eclipse.ui.workbench.INACTIVE_TAB_BG_START                                                                            
+org.eclipse.ui           org.eclipse.ui.workbench.INACTIVE_TAB_TEXT_COLOR                         COLOR_WIDGET_FOREGROUND                          
+org.eclipse.ui           QUALIFIER_COLOR                                                          COLOR_DARK_GRAY                                  
+org.eclipse.ui           THEME:org.eclipse.ui.ide.systemDefault                                                                                    
+org.eclipse.ui           THEME:org.eclipse.ui.r30                                                                                                  
+org.eclipse.ui.editors   org.eclipse.ui.editors.backgroundColor                                   255,255,255                              false   
+org.eclipse.ui.editors   org.eclipse.ui.editors.currentLineColor                                  232,242,254                              false   
+org.eclipse.ui.editors   org.eclipse.ui.editors.findScope                                         185,176,180                              false   
+org.eclipse.ui.editors   org.eclipse.ui.editors.foregroundColor                                   0,0,0                                    false   
+org.eclipse.ui.editors   org.eclipse.ui.editors.hyperlinkColor                                    0,0,255                                  false   
+org.eclipse.ui.editors   org.eclipse.ui.editors.lineNumberRulerColor                              120,120,120                              false   
+org.eclipse.ui.editors   org.eclipse.ui.editors.printMarginColor                                  176,180,185                              false   
+org.eclipse.ui.editors   THEME:org.eclipse.ui.ide.systemDefault                                                                                    
+
+
+

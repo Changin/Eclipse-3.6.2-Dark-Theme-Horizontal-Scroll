@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.0"?>
+<!-- Test file: opened in the PDE plug-in manifest editor (a forms editor) to check how
+     form pages (section titles, form text, hyperlinks, text fields) look in the dark theme. -->
+<plugin
+   id="demo.forms"
+   name="Demo Forms Plug-in"
+   version="1.0.0"
+   provider-name="Eclip">
+   <runtime>
+      <library name="demo.jar"/>
+   </runtime>
+   <requires>
+      <import plugin="org.eclipse.ui"/>
+   </requires>
+   <extension point="org.eclipse.ui.views">
+      <view id="demo.view" name="Demo View" class="demo.View"/>
+   </extension>
+</plugin>

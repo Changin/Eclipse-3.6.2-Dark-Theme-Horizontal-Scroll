@@ -1,0 +1,3 @@
+Navigator colour test. The test-only decorator colours the other files by name:
+Blue.txt (0,0,255), Blue2.txt (0,102,204), Navy.txt (0,0,128), Black.txt (0,0,0),
+Gray.txt (128,128,128), LightBlue.txt (120,200,255, already readable). This file has no colour.

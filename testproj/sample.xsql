@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- sample.xsql - preview for the Eclip Dark theme (XML editor colours) -->
+<?xml-stylesheet type="text/xsl" href="employees.xsl"?>
+<!DOCTYPE page SYSTEM "xsql.dtd">
+<page xmlns:xsql="urn:oracle-xsql" connection="demo">
+  <xsql:set-page-param name="dept" value="{@dept}"/>
+  <xsql:query rowset-element="EMPLOYEES" row-element="EMP" max-rows="50">
+    <![CDATA[
+      SELECT e.employee_id, e.last_name, e.salary
+        FROM employees e
+       WHERE e.department_id = {@dept}
+         AND e.salary > 1000
+       ORDER BY e.salary DESC
+    ]]>
+  </xsql:query>
+  <xsql:query null-indicator="yes">
+    SELECT COUNT(*) AS total FROM employees WHERE department_id = {@dept}
+  </xsql:query>
+  <note>Total &amp; average are calculated per department.</note>
+</page>

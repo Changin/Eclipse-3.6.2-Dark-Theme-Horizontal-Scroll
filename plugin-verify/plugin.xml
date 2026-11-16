@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <!-- TEST ONLY: opens the file named in -Declip.openfile=<path> so a dark
+        editor can be screenshotted. Not part of the shipped dark theme. -->
+   <extension point="org.eclipse.ui.startup">
+      <startup class="eclip.ssverify.OpenFileStartup"/>
+   </extension>
+
+   <!-- TEST ONLY: colours file names by prefix (Blue*, Navy*, ...) like another
+        plugin's label decorator would. -->
+   <extension point="org.eclipse.ui.decorators">
+      <decorator
+            id="eclip.ssverify.colorDecorator"
+            label="Eclip test file colours"
+            state="true"
+            lightweight="true"
+            adaptable="true"
+            class="eclip.ssverify.ColorDecorator">
+         <enablement>
+            <objectClass name="org.eclipse.core.resources.IResource"/>
+         </enablement>
+      </decorator>
+   </extension>
+
+   <!-- TEST ONLY: styled-label / IColorProvider / plain SWT tree colours. -->
+   <extension point="org.eclipse.ui.views">
+      <view
+            id="eclip.ssverify.colorView"
+            name="Eclip colour test"
+            class="eclip.ssverify.ColorTestView"/>
+   </extension>
+
+   <!-- TEST ONLY: tables with coloured rows and input fields. -->
+   <extension point="org.eclipse.ui.views">
+      <view
+            id="eclip.ssverify.inputView"
+            name="Eclip input test"
+            class="eclip.ssverify.InputTestView"/>
+   </extension>
+
+   <!-- TEST ONLY: native widgets (column titles, grid lines, date fields, sliders, buttons)
+        and a form page made with a form toolkit. -->
+   <extension point="org.eclipse.ui.views">
+      <view
+            id="eclip.ssverify.widgetView"
+            name="Eclip widget test"
+            class="eclip.ssverify.WidgetTestView"/>
+      <view
+            id="eclip.ssverify.formsView"
+            name="Eclip forms test"
+            class="eclip.ssverify.FormsTestView"/>
+      <view
+            id="eclip.ssverify.ioView"
+            name="Eclip IO table test"
+            class="eclip.ssverify.IoTableTestView"/>
+      <view
+            id="eclip.ssverify.shortTreeView"
+            name="Eclip short tree test"
+            class="eclip.ssverify.ShortTreeView"/>
+      <view
+            id="eclip.ssverify.columnTreeView"
+            name="Eclip column tree test"
+            class="eclip.ssverify.ColumnTreeView"/>
+      <view
+            id="eclip.ssverify.blackTextView"
+            name="Eclip black text test"
+            class="eclip.ssverify.BlackTextTestView"/>
+   </extension>
+
+   <!-- TEST ONLY: all navigators side by side for one screenshot. -->
+   <extension point="org.eclipse.ui.perspectives">
+      <perspective
+            id="eclip.ssverify.perspective"
+            name="Eclip colour test"
+            class="eclip.ssverify.ColorTestPerspective"/>
+      <perspective
+            id="eclip.ssverify.consolePerspective"
+            name="Eclip console test"
+            class="eclip.ssverify.ConsoleTestPerspective"/>
+      <perspective
+            id="eclip.ssverify.widgetPerspective"
+            name="Eclip widget test"
+            class="eclip.ssverify.WidgetTestPerspective"/>
+      <perspective
+            id="eclip.ssverify.ioPerspective"
+            name="Eclip IO table test"
+            class="eclip.ssverify.IoTestPerspective"/>
+      <perspective
+            id="eclip.ssverify.treePerspective"
+            name="Eclip tree scroll test"
+            class="eclip.ssverify.TreeTestPerspective"/>
+      <perspective
+            id="eclip.ssverify.textPerspective"
+            name="Eclip black text test"
+            class="eclip.ssverify.TextTestPerspective"/>
+   </extension>
+</plugin>

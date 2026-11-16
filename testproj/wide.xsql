@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- wide.xsql - horizontal scroll test: the query lines are wider than the editor,
+     and the file is longer than one screen so vertical scrolling can be checked too -->
+<page xmlns:xsql="urn:oracle-xsql" connection="demo">
+  <xsql:query rowset-element="ORDERS" row-element="ORDER" max-rows="100" skip-rows="0" tag-case="upper" null-indicator="yes" id-attribute="ROWNUM" fetch-size="50">
+    SELECT o.order_id, o.order_date, o.customer_id, c.customer_name, c.customer_email, c.customer_phone, o.status, o.total_amount, o.currency_code, o.shipping_address, o.billing_address, o.created_by, o.created_at, o.updated_by, o.updated_at FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status IN ('OPEN', 'PAID', 'SHIPPED') AND o.order_date >= ADD_MONTHS(SYSDATE, -12) ORDER BY o.order_date DESC, o.order_id DESC
+  </xsql:query>
+  <xsql:query null-indicator="yes">
+    SELECT COUNT(*) AS total_orders, SUM(o.total_amount) AS total_amount, AVG(o.total_amount) AS average_amount, MAX(o.order_date) AS last_order_date FROM orders o WHERE o.status IN ('OPEN', 'PAID', 'SHIPPED') AND o.order_date >= ADD_MONTHS(SYSDATE, -12)
+  </xsql:query>
+  <xsql:set-page-param name="p01" value="{@p01}"/>
+  <xsql:set-page-param name="p02" value="{@p02}"/>
+  <xsql:set-page-param name="p03" value="{@p03}"/>
+  <xsql:set-page-param name="p04" value="{@p04}"/>
+  <xsql:set-page-param name="p05" value="{@p05}"/>
+  <xsql:set-page-param name="p06" value="{@p06}"/>
+  <xsql:set-page-param name="p07" value="{@p07}"/>
+  <xsql:set-page-param name="p08" value="{@p08}"/>
+  <xsql:set-page-param name="p09" value="{@p09}"/>
+  <xsql:set-page-param name="p10" value="{@p10}"/>
+  <xsql:set-page-param name="p11" value="{@p11}"/>
+  <xsql:set-page-param name="p12" value="{@p12}"/>
+  <xsql:set-page-param name="p13" value="{@p13}"/>
+  <xsql:set-page-param name="p14" value="{@p14}"/>
+  <xsql:set-page-param name="p15" value="{@p15}"/>
+  <xsql:set-page-param name="p16" value="{@p16}"/>
+  <xsql:set-page-param name="p17" value="{@p17}"/>
+  <xsql:set-page-param name="p18" value="{@p18}"/>
+  <xsql:set-page-param name="p19" value="{@p19}"/>
+  <xsql:set-page-param name="p20" value="{@p20}"/>
+  <xsql:set-page-param name="p21" value="{@p21}"/>
+  <xsql:set-page-param name="p22" value="{@p22}"/>
+  <xsql:set-page-param name="p23" value="{@p23}"/>
+  <xsql:set-page-param name="p24" value="{@p24}"/>
+  <xsql:set-page-param name="p25" value="{@p25}"/>
+  <xsql:set-page-param name="p26" value="{@p26}"/>
+  <xsql:set-page-param name="p27" value="{@p27}"/>
+  <xsql:set-page-param name="p28" value="{@p28}"/>
+  <xsql:set-page-param name="p29" value="{@p29}"/>
+  <xsql:set-page-param name="p30" value="{@p30}"/>
+  <xsql:set-page-param name="p31" value="{@p31}"/>
+  <xsql:set-page-param name="p32" value="{@p32}"/>
+  <xsql:set-page-param name="p33" value="{@p33}"/>
+  <xsql:set-page-param name="p34" value="{@p34}"/>
+  <xsql:set-page-param name="p35" value="{@p35}"/>
+  <xsql:set-page-param name="p36" value="{@p36}"/>
+  <xsql:set-page-param name="p37" value="{@p37}"/>
+  <xsql:set-page-param name="p38" value="{@p38}"/>
+  <xsql:set-page-param name="p39" value="{@p39}"/>
+  <xsql:set-page-param name="p40" value="{@p40}"/>
+  <note>The end of each query line is only visible after scrolling to the right (Shift + mouse wheel down).</note>
+</page>

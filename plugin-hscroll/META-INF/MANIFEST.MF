@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Eclip Shift+Wheel Horizontal Scroll
+Bundle-SymbolicName: eclip.hscroll;singleton:=true
+Bundle-Version: 1.0.0
+Bundle-Vendor: eclip
+Bundle-RequiredExecutionEnvironment: J2SE-1.5
+Require-Bundle: org.eclipse.ui,
+ org.eclipse.ui.workbench,
+ org.eclipse.swt
+Bundle-ActivationPolicy: lazy
+

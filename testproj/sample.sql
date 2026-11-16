@@ -1,0 +1,13 @@
+-- user list for the unit test screen
+SELECT U.USER_ID, U.USER_NM, D.DEPT_NM, U.REG_DT
+  FROM TB_USER U
+  JOIN TB_DEPT D ON D.DEPT_CD = U.DEPT_CD
+ WHERE U.USE_YN = 'Y'
+   AND U.REG_DT >= TO_DATE('20260101', 'YYYYMMDD')
+   AND U.LOGIN_CNT > 10
+ ORDER BY U.USER_NM;
+
+/* statement 2: update */
+UPDATE TB_USER
+   SET USE_YN = 'N', UPD_DT = SYSDATE
+ WHERE USER_ID = :userId;
