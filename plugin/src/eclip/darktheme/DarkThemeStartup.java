@@ -1,7 +1,15 @@
 package eclip.darktheme;
 
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.core.runtime.preferences.DefaultScope;
 import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.eclipse.jface.resource.ColorRegistry;
+import org.eclipse.jface.util.IPropertyChangeListener;
+import org.eclipse.jface.util.PropertyChangeEvent;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CCombo;
 import org.eclipse.swt.custom.CLabel;
@@ -19,6 +27,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Layout;
 import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Listener;
@@ -38,6 +47,8 @@ import org.eclipse.ui.IStartup;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.themes.IThemeManager;
+import org.osgi.framework.Bundle;
 import org.osgi.service.prefs.BackingStoreException;
 import org.osgi.service.prefs.Preferences;
 
@@ -59,98 +70,197 @@ import org.osgi.service.prefs.Preferences;
 public class DarkThemeStartup implements IStartup {
 
 	private static final String THEME_ID = "eclip.darktheme.dark"; //$NON-NLS-1$
-	private static final int APPLIED_VERSION = 4;
+	private static final int APPLIED_VERSION = 7;
 
 	/**
-	 * XML editor (WTP) highlight band for the tag matching the one under the cursor.
+	 * Selected text in editors in IntelliJ's selection foreground (step 7), written only where the
+	 * workspace has no value of its own; on "System Default" Windows draws it white.
+	 */
+	private static final String[][] SELECTION_STYLES = {
+		{ "AbstractTextEditor.Color.SelectionForeground", p(Palette.EDITOR_TEXT) }, //$NON-NLS-1$
+		{ "AbstractTextEditor.Color.SelectionForeground.SystemDefault", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+	};
+
+	/*
+	 * Colour preferences written once per workspace. Columns: key, colour, and the colour that
+	 * versions before the IntelliJ colours wrote, which step 5 replaces while it is unchanged.
+	 */
+
+	/** Text editor background, text and selection (step 1). */
+	private static final String[][] EDITOR_COLORS = {
+		{ "AbstractTextEditor.Color.Background", p(Palette.EDITOR), "43,43,43" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "AbstractTextEditor.Color.Foreground", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "AbstractTextEditor.Color.SelectionBackground", p(Palette.EDITOR_SELECTION), "55,85,120" }, //$NON-NLS-1$ //$NON-NLS-2$
+	};
+
+	/**
+	 * The content-assist (autocomplete) proposal popup colours (step 2). They are plain JDT
+	 * preferences, not theme colour definitions, so the theme cannot reach them.
+	 */
+	private static final String[][] JDT_COLORS = {
+		{ "content_assist_proposals_background", p(Palette.PANEL), "43,43,43" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "content_assist_proposals_foreground", p(Palette.TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+	};
+
+	/**
+	 * XML editor (WTP) highlight band for the tag matching the one under the cursor (step 4).
 	 * Its default (212,212,212) makes light text unreadable on a dark editor. The XML
 	 * syntax colours themselves come from the theme (plugin.xml), not from here.
 	 */
 	private static final String[][] XML_ANNOTATION_COLORS = {
-		{ "matchingTagIndicationColor", "64,80,64" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "matchingTagIndicationColor", p(Palette.OCCURRENCE), "64,80,64" }, //$NON-NLS-1$ //$NON-NLS-2$
 	};
 
 	/**
-	 * C/C++ (CDT) editor colours. CDT stores these as plain preferences with
+	 * C/C++ (CDT) editor colours (step 3). CDT stores these as plain preferences with
 	 * light-theme defaults (black identifiers, dark purple keywords, dark blue
 	 * strings) and does not read them from the workbench theme, so they must be
 	 * written explicitly. Harmless when CDT is not installed.
 	 */
 	private static final String[][] CDT_COLORS = {
 		// syntax colouring (org.eclipse.cdt.ui.text.ICColorConstants)
-		{ "c_default", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "c_keyword", "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "c_type", "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "c_string", "106,168,79" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "c_operators", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "c_braces", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "c_numbers", "104,151,187" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "c_single_line_comment", "128,128,128" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "c_multi_line_comment", "128,128,128" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "c_comment_task_tag", "160,180,210" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "pp_directive", "187,181,41" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "pp_header", "106,168,79" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "pp_default", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "asm_directive", "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "asm_label", "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_default", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_keyword", p(Palette.KEYWORD), "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_type", p(Palette.KEYWORD), "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_string", p(Palette.STRING), "106,168,79" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_operators", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_braces", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_numbers", p(Palette.NUMBER), "104,151,187" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_single_line_comment", p(Palette.COMMENT), "128,128,128" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_multi_line_comment", p(Palette.COMMENT), "128,128,128" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_comment_task_tag", p(Palette.TASK_TAG), "160,180,210" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "pp_directive", p(Palette.ANNOTATION), "187,181,41" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "pp_header", p(Palette.STRING), "106,168,79" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "pp_default", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "asm_directive", p(Palette.KEYWORD), "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "asm_label", p(Palette.KEYWORD), "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
 		// semantic highlighting (all of them, so enabling any stays readable)
-		{ "semanticHighlighting.field.color", "152,118,170" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.staticField.color", "152,118,170" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.methodDeclaration.color", "255,198,109" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.functionDeclaration.color", "255,198,109" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.staticMethod.color", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.method.color", "255,198,109" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.function.color", "255,198,109" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.localVariableDeclaration.color", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.localVariable.color", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.globalVariable.color", "152,118,170" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.parameterVariable.color", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.templateParameter.color", "180,140,100" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.class.color", "120,190,160" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.enum.color", "120,190,160" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.typedef.color", "120,190,160" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.enumerator.color", "152,118,170" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.macroSubstitution.color", "187,181,41" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.macroDefinition.color", "187,181,41" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.namespace.color", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.label.color", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.problem.color", "255,110,110" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.externalSDK.color", "180,140,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "semanticHighlighting.overloadedOperator.color", "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.field.color", p(Palette.FIELD_NAME), "152,118,170" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.staticField.color", p(Palette.FIELD_NAME), "152,118,170" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.methodDeclaration.color", p(Palette.METHOD_DECLARATION), "255,198,109" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.functionDeclaration.color", p(Palette.METHOD_DECLARATION), "255,198,109" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.staticMethod.color", p(Palette.STATIC_METHOD), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.method.color", p(Palette.EDITOR_TEXT), "255,198,109" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.function.color", p(Palette.EDITOR_TEXT), "255,198,109" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.localVariableDeclaration.color", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.localVariable.color", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.globalVariable.color", p(Palette.FIELD_NAME), "152,118,170" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.parameterVariable.color", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.templateParameter.color", p(Palette.TYPE_PARAMETER), "180,140,100" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.class.color", p(Palette.EDITOR_TEXT), "120,190,160" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.enum.color", p(Palette.EDITOR_TEXT), "120,190,160" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.typedef.color", p(Palette.EDITOR_TEXT), "120,190,160" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.enumerator.color", p(Palette.FIELD_NAME), "152,118,170" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.macroSubstitution.color", p(Palette.ANNOTATION), "187,181,41" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.macroDefinition.color", p(Palette.ANNOTATION), "187,181,41" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.namespace.color", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.label.color", p(Palette.EDITOR_TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.problem.color", p(Palette.ERROR), "255,110,110" }, //$NON-NLS-1$ //$NON-NLS-2$
+		// (not in the IntelliJ theme: kept as before, a light purple; turned off in step 6)
+		{ "semanticHighlighting.externalSDK.color", "180,140,220", "180,140,220" }, //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+		{ "semanticHighlighting.overloadedOperator.color", p(Palette.KEYWORD), "204,120,50" }, //$NON-NLS-1$ //$NON-NLS-2$
 		// #if 0 blocks are painted with this background (default light gray)
-		{ "inactiveCodeColor", "55,55,55" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "inactiveCodeColor", p(Palette.PANEL), "55,55,55" }, //$NON-NLS-1$ //$NON-NLS-2$
 		// content assist popup
-		{ "content_assist_proposals_background", "43,43,43" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "content_assist_proposals_foreground", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "content_assist_parameters_background", "60,63,65" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "content_assist_parameters_foreground", "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "content_assist_proposals_background", p(Palette.PANEL), "43,43,43" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "content_assist_proposals_foreground", p(Palette.TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "content_assist_parameters_background", p(Palette.RAISED), "60,63,65" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "content_assist_parameters_foreground", p(Palette.TEXT), "220,220,220" }, //$NON-NLS-1$ //$NON-NLS-2$
 		// CDT build console (make/gcc output)
-		{ "buildConsoleBackgroundColor", "43,43,43" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "buildConsoleOutputStreamColor", "210,210,210" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "buildConsoleInfoStreamColor", "120,160,220" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "buildConsoleErrorStreamColor", "255,110,110" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "buildConsoleProblemBackgroundColor", "80,40,40" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "buildConsoleProblemHighlightedColor", "255,110,110" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "buildConsoleBackgroundColor", p(Palette.EDITOR), "43,43,43" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "buildConsoleOutputStreamColor", p(Palette.EDITOR_TEXT), "210,210,210" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "buildConsoleInfoStreamColor", p(Palette.ACCENT), "120,160,220" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "buildConsoleErrorStreamColor", p(Palette.ERROR), "255,110,110" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "buildConsoleProblemBackgroundColor", p(Palette.WRITE_OCCURRENCE), "80,40,40" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "buildConsoleProblemHighlightedColor", p(Palette.ERROR), "255,110,110" }, //$NON-NLS-1$ //$NON-NLS-2$
 	};
 
 	/**
 	 * Editor highlight bands shared by the C and Java editors (mark occurrences,
-	 * search hits, debugger current line, linked/rename mode). Their light
+	 * search hits, debugger current line, linked/rename mode), step 3. Their light
 	 * defaults turn light text unreadable on a dark editor.
 	 */
 	private static final String[][] ANNOTATION_COLORS = {
-		{ "org.eclipse.cdt.ui.occurrenceIndicationColor", "64,80,64" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "occurrenceIndicationColor", "64,80,64" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "writeOccurrenceIndicationColor", "95,70,45" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "searchResultIndicationColor", "100,85,40" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "currentIPColor", "45,85,60" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "secondaryIPColor", "40,65,50" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "linked.slave.color", "45,65,95" }, //$NON-NLS-1$ //$NON-NLS-2$
-		{ "jdt.linked.slave.color", "45,65,95" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "org.eclipse.cdt.ui.occurrenceIndicationColor", p(Palette.OCCURRENCE), "64,80,64" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "occurrenceIndicationColor", p(Palette.OCCURRENCE), "64,80,64" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "writeOccurrenceIndicationColor", p(Palette.WRITE_OCCURRENCE), "95,70,45" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "searchResultIndicationColor", p(Palette.SEARCH_RESULT), "100,85,40" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "currentIPColor", p(Palette.SELECTION), "45,85,60" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "secondaryIPColor", p(Palette.SELECTION_DIM), "40,65,50" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "linked.slave.color", "45,65,95", "45,65,95" }, //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+		{ "jdt.linked.slave.color", "45,65,95", "45,65,95" }, //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 	};
 
+	/**
+	 * Java editor styles of the IntelliJ theme (step 5), written only where the workspace has
+	 * no value of its own: keywords not bold, Javadoc and task tags in italics, method
+	 * declarations and numbers in their own colour (both off in Eclipse 3.6 by default).
+	 * Java > Editor > Syntax Coloring changes them back.
+	 */
+	private static final String[][] JDT_STYLES = {
+		{ "java_keyword_bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "java_keyword_return_bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "java_comment_task_tag_bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "java_comment_task_tag_italic", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "java_doc_default_italic", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.methodDeclarationName.enabled", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.methodDeclarationName.bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.number.enabled", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+	};
+
+	/**
+	 * C/C++ editor styles of the IntelliJ theme (CLion, step 6), written only where the workspace
+	 * has no value of its own. CDT 7 draws keywords, built-in types, preprocessor directives, task
+	 * tags, function and method declarations, template parameters and calls into headers outside
+	 * the workspace ("external SDK": printf, members of the standard library) in bold; CLion uses
+	 * no bold. CLion has no colour for external SDK calls, so they look like any other call (and a
+	 * static member call keeps its own colour), but it does colour global variables and macros,
+	 * which CDT leaves off. C/C++ > Editor > Syntax Coloring changes them back.
+	 */
+	private static final String[][] CDT_STYLES = {
+		{ "c_keyword_bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_type_bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "pp_directive_bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "asm_directive_bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "asm_label_bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_comment_task_tag_bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "c_comment_task_tag_italic", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.methodDeclaration.bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.functionDeclaration.bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.function.bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.templateParameter.bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.externalSDK.bold", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.externalSDK.enabled", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.globalVariable.enabled", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.macroDefinition.enabled", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "semanticHighlighting.macroSubstitution.enabled", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+		// colours that earlier versions left at CDT's light defaults
+		{ "matchingBracketsColor", p(Palette.MATCHING_BRACKET) }, //$NON-NLS-1$
+		// the code shown when the mouse rests on a name: on the system's light tooltip colour the
+		// light syntax colours could hardly be read; IntelliJ's pop-ups use the panel tone
+		{ "sourceHoverBackgroundColor", p(Palette.PANEL) }, //$NON-NLS-1$
+		{ "sourceHoverBackgroundColor.SystemDefault", "false" }, //$NON-NLS-1$ //$NON-NLS-2$
+		// Doxygen comments (when C/C++ > Editor > Documentation tool comments is set to Doxygen)
+		{ "org.eclipse.cdt.internal.ui.text.doctools.doxygen.multi", p(Palette.DOC) }, //$NON-NLS-1$
+		{ "org.eclipse.cdt.internal.ui.text.doctools.doxygen.multi_italic", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "org.eclipse.cdt.internal.ui.text.doctools.doxygen.single", p(Palette.DOC) }, //$NON-NLS-1$
+		{ "org.eclipse.cdt.internal.ui.text.doctools.doxygen.single_italic", "true" }, //$NON-NLS-1$ //$NON-NLS-2$
+		{ "org.eclipse.cdt.internal.ui.text.doctools.doxygen.recognizedTag", p(Palette.DOC_TAG) }, //$NON-NLS-1$
+	};
+
+	private static String p(RGB c) {
+		return Palette.pref(c);
+	}
+
+	/** Views and panels. */
 	private Color bg;
+	/** Text of views, panels and fields. */
 	private Color fg;
+	/** Text areas that their owner left uncoloured: the editor tone, as consoles and the editor. */
+	private Color editorBg;
+	private Color editorFg;
+	/** Colours of text viewer rulers, by RGB (the colour of the viewer's text). */
+	private final Map viewerColors = new HashMap();
 
 	/** Native scroll bars get the Windows dark style (Windows 10 1809+ / 11 only). */
 	private boolean darkScrollbars;
@@ -167,7 +277,7 @@ public class DarkThemeStartup implements IStartup {
 	/** ... and the Windows dark field style (dark border / combo face; Windows 10 1809+ / 11). */
 	private DarkInputs inputStyle;
 
-	/** Background of input fields: a little lighter than the panels so fields stand out. */
+	/** Background of input fields: the editor tone, set into the lighter panels as in IntelliJ. */
 	private Color fieldBg;
 
 	/**
@@ -199,6 +309,12 @@ public class DarkThemeStartup implements IStartup {
 	 */
 	private DarkText darkText;
 
+	/** Editor pop-ups (hovers) that would show light text on a light background get the panel tone. */
+	private DarkPopups popups;
+
+	/** The selected row of trees and tables in IntelliJ's selection colour. */
+	private DarkSelection selection;
+
 	/** Data key: composite that draws the frame of a borderless text box (a search box). */
 	private static final String FIELD_HOST = "eclip.darktheme.fieldHost"; //$NON-NLS-1$
 
@@ -218,6 +334,11 @@ public class DarkThemeStartup implements IStartup {
 		}
 		display.asyncExec(new Runnable() {
 			public void run() {
+				try {
+					watchTheme(workbench);
+				} catch (Throwable t) {
+					// Java semantic highlighting then follows the theme from the next start on
+				}
 				try {
 					applyPreferencesOnce(workbench);
 				} catch (Throwable t) {
@@ -245,16 +366,13 @@ public class DarkThemeStartup implements IStartup {
 		}
 
 		// Each step runs once per workspace, so upgrading the plugin only adds the
-		// new colours and never overwrites what an earlier version already set.
+		// new colours and never overwrites what the user changed since.
 		if (applied < 1) {
 			Preferences editors = scope.getNode("org.eclipse.ui.editors"); //$NON-NLS-1$
 			editors.putBoolean("AbstractTextEditor.Color.Background.SystemDefault", false); //$NON-NLS-1$
-			editors.put("AbstractTextEditor.Color.Background", "43,43,43"); //$NON-NLS-1$ //$NON-NLS-2$
 			editors.putBoolean("AbstractTextEditor.Color.Foreground.SystemDefault", false); //$NON-NLS-1$
-			editors.put("AbstractTextEditor.Color.Foreground", "220,220,220"); //$NON-NLS-1$ //$NON-NLS-2$
 			editors.putBoolean("AbstractTextEditor.Color.SelectionBackground.SystemDefault", false); //$NON-NLS-1$
-			editors.put("AbstractTextEditor.Color.SelectionBackground", "55,85,120"); //$NON-NLS-1$ //$NON-NLS-2$
-			flush(editors);
+			putAll(editors, EDITOR_COLORS);
 			try {
 				workbench.getThemeManager().setCurrentTheme(THEME_ID);
 			} catch (Throwable t) {
@@ -263,12 +381,7 @@ public class DarkThemeStartup implements IStartup {
 		}
 
 		if (applied < 2) {
-			// The content-assist (autocomplete) proposal popup colours are plain JDT
-			// preferences, not theme colour definitions, so the theme cannot reach them.
-			Preferences jdt = scope.getNode("org.eclipse.jdt.ui"); //$NON-NLS-1$
-			jdt.put("content_assist_proposals_background", "43,43,43"); //$NON-NLS-1$ //$NON-NLS-2$
-			jdt.put("content_assist_proposals_foreground", "220,220,220"); //$NON-NLS-1$ //$NON-NLS-2$
-			flush(jdt);
+			putAll(scope.getNode("org.eclipse.jdt.ui"), JDT_COLORS); //$NON-NLS-1$
 		}
 
 		if (applied < 3) {
@@ -280,13 +393,105 @@ public class DarkThemeStartup implements IStartup {
 			putAll(scope.getNode("org.eclipse.ui.editors"), XML_ANNOTATION_COLORS); //$NON-NLS-1$
 		}
 
+		if (applied < 5) {
+			// The IntelliJ colours. A workspace that an earlier version set up still has that
+			// version's colours: each one that is unchanged gets the new colour, each one the user
+			// (or a colour theme plugin) changed is kept. Steps 1-4 above already wrote the new
+			// colours into a new workspace, so there this only adds the Java editor styles.
+			Preferences editors = scope.getNode("org.eclipse.ui.editors"); //$NON-NLS-1$
+			Preferences jdt = scope.getNode("org.eclipse.jdt.ui"); //$NON-NLS-1$
+			replaceUnchanged(editors, EDITOR_COLORS);
+			replaceUnchanged(jdt, JDT_COLORS);
+			replaceUnchanged(scope.getNode("org.eclipse.cdt.ui"), CDT_COLORS); //$NON-NLS-1$
+			replaceUnchanged(editors, ANNOTATION_COLORS);
+			replaceUnchanged(editors, XML_ANNOTATION_COLORS);
+			putUnset(jdt, JDT_STYLES);
+		}
+
+		if (applied < 6) {
+			// The C/C++ editor in the IntelliJ (CLion) style: no bold, global variables and
+			// macros coloured, calls into external headers as plain calls.
+			putUnset(scope.getNode("org.eclipse.cdt.ui"), CDT_STYLES); //$NON-NLS-1$
+		}
+
+		if (applied < 7) {
+			putUnset(scope.getNode("org.eclipse.ui.editors"), SELECTION_STYLES); //$NON-NLS-1$
+		}
+
 		marker.putInt("appliedVersion", APPLIED_VERSION); //$NON-NLS-1$
 		flush(marker);
 	}
 
-	private static void putAll(Preferences node, String[][] pairs) {
-		for (int i = 0; i < pairs.length; i++) {
-			node.put(pairs[i][0], pairs[i][1]);
+	/** Keys of the Java editor's semantic highlighting (JDT 3.6 SemanticHighlightings). */
+	private static final String[] JDT_SEMANTIC_KEYS = { "staticFinalField", "staticField", "field", //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+		"methodDeclarationName", "staticMethodInvocation", "inheritedMethodInvocation", "annotationElementReference", //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
+		"abstractMethodInvocation", "localVariableDeclaration", "localVariable", "parameterVariable", //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
+		"deprecatedMember", "typeParameter", "method", "autoboxing", "class", "enum", "interface", "annotation", //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$ //$NON-NLS-5$ //$NON-NLS-6$ //$NON-NLS-7$ //$NON-NLS-8$
+		"typeArgument", "number" }; //$NON-NLS-1$ //$NON-NLS-2$
+
+	/**
+	 * JDT takes the default colours of its semantic highlighting (fields, static method calls,
+	 * deprecated members, ...) from the current theme only when it starts; when the theme
+	 * changes it takes the new syntax colours but keeps those (JDT 3.6). On the first start in
+	 * a workspace JDT has usually started already, with the default theme, before this theme is
+	 * selected, so it would paint them in its colours for a light editor (dark blue fields,
+	 * black static method calls) until the next start. So whenever the theme changes while JDT
+	 * runs, those defaults are taken from the new theme as JDT does on start: editors opened from
+	 * then on use them. Defaults are not stored, and colours the user chose still win.
+	 */
+	private static void watchTheme(final IWorkbench workbench) {
+		workbench.getThemeManager().addPropertyChangeListener(new IPropertyChangeListener() {
+			public void propertyChange(PropertyChangeEvent event) {
+				if (IThemeManager.CHANGE_CURRENT_THEME.equals(event.getProperty())) {
+					try {
+						refreshJavaSemanticDefaults(workbench);
+					} catch (Throwable t) {
+						// the Java editor keeps the colours it has
+					}
+				}
+			}
+		});
+	}
+
+	private static void refreshJavaSemanticDefaults(IWorkbench workbench) {
+		Bundle jdt = Platform.getBundle("org.eclipse.jdt.ui"); //$NON-NLS-1$
+		if (jdt == null || jdt.getState() != Bundle.ACTIVE) {
+			return; // not started yet: it will take them from the current theme itself
+		}
+		ColorRegistry registry = workbench.getThemeManager().getCurrentTheme().getColorRegistry();
+		Preferences defaults = new DefaultScope().getNode("org.eclipse.jdt.ui"); //$NON-NLS-1$
+		for (int i = 0; i < JDT_SEMANTIC_KEYS.length; i++) {
+			RGB rgb = registry.getRGB("org.eclipse.jdt.ui." + JDT_SEMANTIC_KEYS[i] + "Highlighting"); //$NON-NLS-1$ //$NON-NLS-2$
+			if (rgb != null) {
+				defaults.put("semanticHighlighting." + JDT_SEMANTIC_KEYS[i] + ".color", Palette.pref(rgb)); //$NON-NLS-1$ //$NON-NLS-2$
+			}
+		}
+	}
+
+	/** Writes column 1 of each row under the key in column 0. */
+	private static void putAll(Preferences node, String[][] rows) {
+		for (int i = 0; i < rows.length; i++) {
+			node.put(rows[i][0], rows[i][1]);
+		}
+		flush(node);
+	}
+
+	/** Writes column 1 where the value still is the one an earlier version wrote (column 2). */
+	private static void replaceUnchanged(Preferences node, String[][] rows) {
+		for (int i = 0; i < rows.length; i++) {
+			if (rows[i][2].equals(node.get(rows[i][0], null))) {
+				node.put(rows[i][0], rows[i][1]);
+			}
+		}
+		flush(node);
+	}
+
+	/** Writes column 1 where the workspace has no value of its own. */
+	private static void putUnset(Preferences node, String[][] rows) {
+		for (int i = 0; i < rows.length; i++) {
+			if (node.get(rows[i][0], null) == null) {
+				node.put(rows[i][0], rows[i][1]);
+			}
 		}
 		flush(node);
 	}
@@ -301,8 +506,18 @@ public class DarkThemeStartup implements IStartup {
 
 	/** Darkens existing workbench widgets and registers a listener for future ones. */
 	private void installSkinning(Display display) {
-		bg = new Color(display, 43, 43, 43);
-		fg = new Color(display, 220, 220, 220);
+		bg = new Color(display, Palette.PANEL);
+		fg = new Color(display, Palette.TEXT);
+		editorBg = new Color(display, Palette.EDITOR);
+		editorFg = new Color(display, Palette.EDITOR_TEXT);
+		display.disposeExec(new Runnable() {
+			public void run() {
+				for (Iterator it = viewerColors.values().iterator(); it.hasNext();) {
+					((Color) it.next()).dispose();
+				}
+				viewerColors.clear();
+			}
+		});
 		darkScrollbars = canUseDarkStyle("eclip.darkscrollbars"); //$NON-NLS-1$
 		if (!"off".equalsIgnoreCase(System.getProperty("eclip.darktoolbars", "on")) //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 				&& "win32".equals(SWT.getPlatform())) { //$NON-NLS-1$
@@ -312,7 +527,7 @@ public class DarkThemeStartup implements IStartup {
 				toolbarArrows = null; // e.g. a 64-bit SWT: keep the native arrows
 			}
 		}
-		fieldBg = new Color(display, 56, 56, 56);
+		fieldBg = new Color(display, Palette.FIELD);
 		boolean readableText = isOn("eclip.readablecolors"); //$NON-NLS-1$
 		DarkBackgrounds backgrounds = isOn("eclip.darkcells") ? new DarkBackgrounds() : null; //$NON-NLS-1$
 		if (readableText || backgrounds != null) {
@@ -370,12 +585,48 @@ public class DarkThemeStartup implements IStartup {
 			}
 		}
 
+		if (isOn("eclip.darkselection")) { //$NON-NLS-1$
+			try {
+				selection = new DarkSelection(display);
+			} catch (Throwable t) {
+				selection = null;
+			}
+		}
+		if (isOn("eclip.darkpopups")) { //$NON-NLS-1$
+			try {
+				popups = new DarkPopups(display);
+			} catch (Throwable t) {
+				popups = null;
+			}
+		}
+
 		display.addListener(SWT.Skin, new Listener() {
 			public void handleEvent(Event event) {
 				if (event.widget instanceof Control) {
 					Control c = (Control) event.widget;
-					if (!c.isDisposed() && inWorkbenchWindow(c)) {
+					if (c.isDisposed()) {
+						return;
+					}
+					if (inWorkbenchWindow(c)) {
 						skinOne(c);
+					} else if (selection != null && c instanceof Table) {
+						try {
+							// the proposal list of content assist (and other pop-up lists)
+							if (DarkPopups.inPopupOf(c, workbenchShells())) {
+								selection.force(c);
+							}
+						} catch (Throwable t) {
+							selection = null;
+						}
+					} else if (popups != null && c instanceof StyledText) {
+						try {
+							// a hover or description pop-up of an editor: see DarkPopups
+							if (DarkPopups.inPopupOf(c, workbenchShells())) {
+								popups.watch((StyledText) c);
+							}
+						} catch (Throwable t) {
+							popups = null;
+						}
 					}
 				}
 			}
@@ -388,6 +639,62 @@ public class DarkThemeStartup implements IStartup {
 				skinTree(shell);
 			}
 		}
+
+		// Patch HTMLPrinter (org.eclipse.jface.text) so that Javadoc / CDT / other
+		// hover pop-ups use the panel colour instead of the system tooltip colour
+		// (SWT.COLOR_INFO_BACKGROUND = yellow on Windows XP, cream on Windows 10/11).
+		// HTMLPrinter.insertPageProlog(buf, 0, styleSheet) passes null bg/fg, which
+		// falls back to its static BG_COLOR_RGB / FG_COLOR_RGB fields. We replace them
+		// once so every hover pop-up opened after this point gets the dark colour.
+		try {
+			patchHtmlPrinter(display, Palette.PANEL, Palette.TEXT);
+		} catch (Throwable t) {
+			// if the class is missing or the field names changed: hover stays light
+		}
+	}
+
+	/**
+	 * Replaces the HTMLPrinter background/foreground fallback colours used for
+	 * Javadoc and other hover pop-ups. The class lives in org.eclipse.jface.text
+	 * and is an internal API; we patch its static fields by reflection.
+	 */
+	private static void patchHtmlPrinter(final Display display, final RGB bg, final RGB fg) throws Exception {
+		Class cls;
+		try {
+			cls = Class.forName("org.eclipse.jface.internal.text.html.HTMLPrinter"); //$NON-NLS-1$
+		} catch (ClassNotFoundException e) {
+			return; // not present (e.g. a minimal Eclipse install)
+		}
+		final java.lang.reflect.Field bgField = cls.getDeclaredField("BG_COLOR_RGB"); //$NON-NLS-1$
+		final java.lang.reflect.Field fgField = cls.getDeclaredField("FG_COLOR_RGB"); //$NON-NLS-1$
+		bgField.setAccessible(true);
+		fgField.setAccessible(true);
+		bgField.set(null, bg);
+		fgField.set(null, fg);
+		// HTMLPrinter registers a SWT.Settings listener that resets the colours to the
+		// system tooltip colour when the user changes Windows display settings. We add
+		// our own listener that runs AFTER theirs (listeners fire in registration order)
+		// and writes the dark colours back again.
+		display.addListener(SWT.Settings, new Listener() {
+			public void handleEvent(Event event) {
+				try {
+					bgField.set(null, bg);
+					fgField.set(null, fg);
+				} catch (Throwable t) {
+					// ignore: hover may show light until next restart
+				}
+			}
+		});
+	}
+
+	/** The shells of the main workbench windows. */
+	private static Shell[] workbenchShells() {
+		IWorkbenchWindow[] windows = PlatformUI.getWorkbench().getWorkbenchWindows();
+		Shell[] shells = new Shell[windows.length];
+		for (int i = 0; i < windows.length; i++) {
+			shells[i] = windows[i].getShell();
+		}
+		return shells;
 	}
 
 	/** True when the control lives inside one of the main workbench windows (not a dialog). */
@@ -428,6 +735,13 @@ public class DarkThemeStartup implements IStartup {
 			}
 		}
 		colorize(c);
+		if (selection != null && (c instanceof Tree || c instanceof Table)) {
+			try {
+				selection.install(c); // IntelliJ's selection colour for the selected row
+			} catch (Throwable t) {
+				selection = null;
+			}
+		}
 		if (forms != null) {
 			try {
 				forms.skinned(c);
@@ -458,8 +772,9 @@ public class DarkThemeStartup implements IStartup {
 			// "System Default", i.e. the user asked for the light editor back.
 			if (c instanceof StyledText) {
 				if (!hasOwnBackground((StyledText) c) && !editorUsesSystemDefault()) {
-					c.setBackground(bg);
-					c.setForeground(fg);
+					// the editor tone, like the editor and the consoles
+					c.setBackground(editorBg);
+					c.setForeground(editorFg);
 				}
 				darkenScrollbars(c);
 				if (readableColors != null) {
@@ -649,7 +964,20 @@ public class DarkThemeStartup implements IStartup {
 			}
 			// Everything else is a panel (Composite, SashForm, ViewForm, Canvas, ...).
 			if (c instanceof Composite) {
-				c.setBackground(darkInputs && c.getData(FIELD_HOST) != null ? fieldBg : bg);
+				StyledText viewerText = textViewerText(c);
+				if (viewerText == null) {
+					c.setBackground(darkInputs && c.getData(FIELD_HOST) != null ? fieldBg : bg);
+				} else {
+					// A part of a text viewer: the editor's rulers (markers, folding, overview) and
+					// the gap between them and the text. They paint with their own background, so
+					// they take the text's, and the editor stays one colour up to its edges. A light
+					// text (the editor set to System Default) keeps its rulers as they are.
+					RGB rgb = textBackground(viewerText);
+					if (rgb == null || !isDark(rgb)) {
+						return;
+					}
+					c.setBackground(viewerColor(c.getDisplay(), rgb));
+				}
 				darkenScrollbars(c);
 				if (readableColors != null) {
 					// form pages (PDE editors): their rich text is black by default
@@ -793,6 +1121,49 @@ public class DarkThemeStartup implements IStartup {
 
 	private static boolean isDark(RGB rgb) {
 		return (rgb.red * 299 + rgb.green * 587 + rgb.blue * 114) / 1000 < 128;
+	}
+
+	/**
+	 * The text of the text viewer that c is part of (the viewer's composite, its ruler or a
+	 * column of the ruler), or null. JFace's SourceViewer lays its text and rulers out with a
+	 * RulerLayout, and the CompositeRuler in it lays out its columns with one, too.
+	 */
+	private static StyledText textViewerText(Control c) {
+		Control x = c;
+		for (int level = 0; level < 3 && x instanceof Composite; level++) {
+			Composite composite = (Composite) x;
+			Layout layout = composite.getLayout();
+			if (layout != null && layout.getClass().getName().endsWith("RulerLayout")) { //$NON-NLS-1$
+				Control[] children = composite.getChildren();
+				for (int i = 0; i < children.length; i++) {
+					if (children[i] instanceof StyledText) {
+						return (StyledText) children[i];
+					}
+				}
+			}
+			x = x.getParent();
+		}
+		return null;
+	}
+
+	/**
+	 * The background the text area shows, or the one {@link #colorize} gives it when its owner
+	 * set none; null when it stays light (the editor background is "System Default").
+	 */
+	private RGB textBackground(StyledText text) {
+		if (hasOwnBackground(text)) {
+			return text.getBackground().getRGB();
+		}
+		return editorUsesSystemDefault() ? null : editorBg.getRGB();
+	}
+
+	private Color viewerColor(Display display, RGB rgb) {
+		Color c = (Color) viewerColors.get(rgb);
+		if (c == null) {
+			c = new Color(display, rgb);
+			viewerColors.put(rgb, c);
+		}
+		return c;
 	}
 
 	/** False when started with -D&lt;property&gt;=off. */

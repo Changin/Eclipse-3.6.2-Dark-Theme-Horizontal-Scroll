@@ -30,7 +30,11 @@ $need = @(
     'org.eclipse.ui.workbench_*.jar', 'org.eclipse.ui_*.jar',
     'org.eclipse.swt.win32.win32.x86_*.jar', 'org.eclipse.equinox.preferences_*.jar',
     'org.eclipse.equinox.common_*.jar', 'org.eclipse.core.runtime_*.jar',
-    'org.eclipse.osgi_*.jar', 'org.eclipse.jface_*.jar', 'org.eclipse.ui.forms_*.jar'
+    'org.eclipse.osgi_*.jar', 'org.eclipse.jface_*.jar', 'org.eclipse.ui.forms_*.jar',
+    # editor plugins (eclip.brackets, eclip.indentguides, eclip.recentfiles)
+    'org.eclipse.jface.text_*.jar', 'org.eclipse.text_*.jar', 'org.eclipse.ui.workbench.texteditor_*.jar',
+    'org.eclipse.core.commands_*.jar', 'org.eclipse.core.resources_*.jar', 'org.eclipse.ui.ide_*.jar',
+    'org.eclipse.core.filesystem_*.jar', 'org.eclipse.equinox.registry_*.jar', 'org.eclipse.core.jobs_*.jar'
 )
 $cpJars = @()
 foreach ($pat in $need) {

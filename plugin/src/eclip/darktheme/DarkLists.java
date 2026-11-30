@@ -65,7 +65,7 @@ final class DarkLists {
 		this.tables = tables;
 		this.frames = frames && hooks != null;
 		this.headerText = text.red | (text.green << 8) | (text.blue << 16);
-		final Color c = new Color(display, 62, 62, 62);
+		final Color c = new Color(display, Palette.GRID);
 		grid = c;
 		display.disposeExec(new Runnable() {
 			public void run() {

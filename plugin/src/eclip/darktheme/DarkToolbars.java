@@ -133,7 +133,7 @@ final class DarkToolbars implements Listener {
 			GC gc = new GC(image);
 			int theme = 0;
 			try {
-				Color dark = new Color(display, 43, 43, 43);
+				Color dark = new Color(display, Palette.PANEL);
 				gc.setBackground(dark);
 				gc.fillRectangle(0, 0, 15, 22);
 				dark.dispose();

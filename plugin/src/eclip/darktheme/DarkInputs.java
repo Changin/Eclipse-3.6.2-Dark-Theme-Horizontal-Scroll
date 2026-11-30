@@ -113,7 +113,7 @@ final class DarkInputs {
 		// such a style the group is drawn classic, in the light text colour SWT sets.
 		groupStyle = hasLightText("DarkMode_DarkTheme::Button", BP_GROUPBOX) ? WIN11 //$NON-NLS-1$
 				: hasLightText("DarkMode_Explorer::Button", BP_GROUPBOX) ? EXPLORER : CLASSIC; //$NON-NLS-1$
-		final Color c = new Color(display, 160, 160, 160); // 4.5:1 on the field colour 56
+		final Color c = new Color(display, Palette.HINT); // 4.7:1 on the field colour
 		hint = c;
 		display.disposeExec(new Runnable() {
 			public void run() {

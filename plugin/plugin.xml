@@ -5,138 +5,168 @@
    <!-- A selectable workbench color theme that darkens the colours Eclipse 3.6
         exposes through org.eclipse.ui.themes: editor, JDT syntax, debug console,
         tab folders and assorted workbench colours. Selecting a different theme
-        in Window > Preferences > General > Appearance reverts these. -->
+        in Window > Preferences > General > Appearance reverts these.
+
+        Colours: the IntelliJ "New UI" dark theme (IntelliJ Dark.ectheme, JetBrains
+        intellij-community 536da82, Apache-2.0). Editor and consoles #1E1F22, views and
+        panels #2B2D30. The same values are in src/eclip/darktheme/Palette.java and
+        dist/eclip-dark.epf: change them together. -->
    <extension point="org.eclipse.ui.themes">
       <theme
             id="eclip.darktheme.dark"
             name="Eclip Dark">
-         <description>Dark colour theme for Eclipse 3.6 (editor, syntax, console, tabs).</description>
+         <description>Dark colour theme for Eclipse 3.6 in the colours of IntelliJ's dark theme (editor, syntax, console, tabs).</description>
 
          <!-- ======================= Text editor (generic) ======================= -->
-         <colorOverride id="org.eclipse.ui.editors.backgroundColor"      value="43,43,43"/>
-         <colorOverride id="org.eclipse.ui.editors.foregroundColor"      value="220,220,220"/>
-         <colorOverride id="org.eclipse.ui.editors.currentLineColor"     value="50,50,55"/>
-         <colorOverride id="org.eclipse.ui.editors.lineNumberRulerColor" value="128,128,128"/>
-         <colorOverride id="org.eclipse.ui.editors.printMarginColor"     value="70,70,70"/>
-         <colorOverride id="org.eclipse.ui.editors.hyperlinkColor"       value="86,156,214"/>
-         <colorOverride id="org.eclipse.ui.editors.findScope"            value="70,80,60"/>
+         <colorOverride id="org.eclipse.ui.editors.backgroundColor"      value="30,31,34"/>
+         <colorOverride id="org.eclipse.ui.editors.foregroundColor"      value="188,190,196"/>
+         <colorOverride id="org.eclipse.ui.editors.currentLineColor"     value="38,40,46"/>
+         <colorOverride id="org.eclipse.ui.editors.lineNumberRulerColor" value="75,80,89"/>
+         <colorOverride id="org.eclipse.ui.editors.printMarginColor"     value="57,59,64"/>
+         <colorOverride id="org.eclipse.ui.editors.hyperlinkColor"       value="107,155,250"/>
+         <colorOverride id="org.eclipse.ui.editors.findScope"            value="17,73,87"/>
 
          <!-- ======================= JDT Java syntax ======================= -->
-         <colorOverride id="org.eclipse.jdt.ui.java_default"           value="220,220,220"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_keyword"           value="204,120,50"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_keyword_return"    value="204,120,50"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_operator"          value="220,220,220"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_bracket"           value="220,220,220"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_string"            value="106,168,79"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_single_line_comment" value="128,128,128"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_multi_line_comment"  value="128,128,128"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_comment_task_tag"  value="160,180,210"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_doc_default"       value="150,150,150"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_doc_keyword"       value="120,150,190"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_doc_tag"           value="128,128,159"/>
-         <colorOverride id="org.eclipse.jdt.ui.java_doc_link"          value="120,160,200"/>
-         <colorOverride id="org.eclipse.jdt.ui.numberHighlighting"     value="104,151,187"/>
-         <colorOverride id="org.eclipse.jdt.ui.matchingBracketsColor"  value="100,100,100"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_default"           value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_keyword"           value="207,142,109"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_keyword_return"    value="207,142,109"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_operator"          value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_bracket"           value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_string"            value="106,171,115"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_single_line_comment" value="122,126,133"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_multi_line_comment"  value="122,126,133"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_comment_task_tag"  value="139,179,61"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_doc_default"       value="95,130,107"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_doc_keyword"       value="103,163,124"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_doc_tag"           value="104,166,126"/>
+         <colorOverride id="org.eclipse.jdt.ui.java_doc_link"          value="171,173,179"/>
+         <colorOverride id="org.eclipse.jdt.ui.matchingBracketsColor"  value="111,115,122"/>
 
-         <!-- Fields / statics (semantic highlighting that is on by default) -->
-         <colorOverride id="org.eclipse.jdt.ui.fieldHighlighting"       value="152,118,170"/>
-         <colorOverride id="org.eclipse.jdt.ui.staticFieldHighlighting" value="152,118,170"/>
+         <!-- Semantic highlighting. JDT reads each default colour from the theme id
+              "org.eclipse.jdt.ui." + key + "Highlighting"; without one it uses its light-theme
+              default, which is black for static method calls and deprecated members (both on
+              by default, so they could not be seen on the dark editor). Every highlighting gets
+              a colour here, so turning any on stays readable. The DarkThemeStartup turns on
+              method declarations and numbers, as IntelliJ shows them. -->
+         <colorOverride id="org.eclipse.jdt.ui.fieldHighlighting"                      value="199,125,187"/>
+         <colorOverride id="org.eclipse.jdt.ui.staticFieldHighlighting"                value="199,125,187"/>
+         <colorOverride id="org.eclipse.jdt.ui.staticFinalFieldHighlighting"           value="199,125,187"/>
+         <colorOverride id="org.eclipse.jdt.ui.methodDeclarationNameHighlighting"      value="86,168,245"/>
+         <colorOverride id="org.eclipse.jdt.ui.staticMethodInvocationHighlighting"     value="87,170,247"/>
+         <colorOverride id="org.eclipse.jdt.ui.annotationHighlighting"                 value="179,174,96"/>
+         <colorOverride id="org.eclipse.jdt.ui.numberHighlighting"                     value="42,172,184"/>
+         <colorOverride id="org.eclipse.jdt.ui.deprecatedMemberHighlighting"           value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.typeParameterHighlighting"              value="22,186,172"/>
+         <colorOverride id="org.eclipse.jdt.ui.typeArgumentHighlighting"               value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.methodHighlighting"                     value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.inheritedMethodInvocationHighlighting"  value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.abstractMethodInvocationHighlighting"   value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.localVariableDeclarationHighlighting"   value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.localVariableHighlighting"              value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.parameterVariableHighlighting"          value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.annotationElementReferenceHighlighting" value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.classHighlighting"                      value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.enumHighlighting"                       value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.interfaceHighlighting"                  value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.autoboxingHighlighting"                 value="207,142,109"/>
 
          <!-- Properties-file editor -->
-         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_key"        value="220,220,220"/>
-         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_value"      value="106,168,79"/>
-         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_assignment" value="220,220,220"/>
-         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_argument"   value="204,120,50"/>
-         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_comment"    value="128,128,128"/>
+         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_key"        value="207,142,109"/>
+         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_value"      value="106,171,115"/>
+         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_assignment" value="188,190,196"/>
+         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_argument"   value="199,125,187"/>
+         <colorOverride id="org.eclipse.jdt.ui.pf_coloring_comment"    value="122,126,133"/>
 
          <!-- Content assist popups -->
-         <colorOverride id="org.eclipse.jdt.ui.content_assist_parameters_background" value="60,63,65"/>
-         <colorOverride id="org.eclipse.jdt.ui.content_assist_parameters_foreground" value="220,220,220"/>
+         <colorOverride id="org.eclipse.jdt.ui.content_assist_parameters_background" value="57,59,64"/>
+         <colorOverride id="org.eclipse.jdt.ui.content_assist_parameters_foreground" value="223,225,229"/>
 
-         <!-- Coloured labels (Package Explorer / Outline decorations) -->
-         <colorOverride id="org.eclipse.jdt.ui.ColoredLabels.inherited"             value="130,160,200"/>
-         <colorOverride id="org.eclipse.jdt.ui.ColoredLabels.match_highlight"       value="70,80,110"/>
+         <!-- Coloured labels (Package Explorer / Outline decorations, matches in filtered lists) -->
+         <colorOverride id="org.eclipse.jdt.ui.ColoredLabels.inherited"             value="107,155,250"/>
+         <colorOverride id="org.eclipse.jdt.ui.ColoredLabels.match_highlight"       value="17,73,87"/>
          <colorOverride id="org.eclipse.jdt.ui.ColoredLabels.writeaccess_highlight" value="110,90,40"/>
 
-         <!-- Info views background (Javadoc / Declaration hover views) -->
-         <colorOverride id="org.eclipse.jdt.ui.JavadocView.backgroundColor"    value="43,43,43"/>
-         <colorOverride id="org.eclipse.jdt.ui.DeclarationView.backgroundColor" value="43,43,43"/>
+         <!-- Info views: Javadoc is a panel (as IntelliJ's documentation pop-up), Declaration shows source -->
+         <colorOverride id="org.eclipse.jdt.ui.JavadocView.backgroundColor"    value="43,45,48"/>
+         <colorOverride id="org.eclipse.jdt.ui.DeclarationView.backgroundColor" value="30,31,34"/>
 
          <!-- ======================= CDT (C/C++) ======================= -->
          <!-- CDT 7 only exposes these through the theme; its syntax colours are plain
               preferences and are written by DarkThemeStartup instead. -->
-         <colorOverride id="org.eclipse.cdt.ui.content_assist_proposals_background" value="43,43,43"/>
-         <colorOverride id="org.eclipse.cdt.ui.content_assist_proposals_foreground" value="220,220,220"/>
-         <colorOverride id="org.eclipse.cdt.ui.content_assist_parameters_background" value="60,63,65"/>
-         <colorOverride id="org.eclipse.cdt.ui.content_assist_parameters_foreground" value="220,220,220"/>
-         <colorOverride id="org.eclipse.cdt.ui.ColoredLabels.match_highlight"       value="70,80,110"/>
+         <colorOverride id="org.eclipse.cdt.ui.content_assist_proposals_background" value="43,45,48"/>
+         <colorOverride id="org.eclipse.cdt.ui.content_assist_proposals_foreground" value="223,225,229"/>
+         <colorOverride id="org.eclipse.cdt.ui.content_assist_parameters_background" value="57,59,64"/>
+         <colorOverride id="org.eclipse.cdt.ui.content_assist_parameters_foreground" value="223,225,229"/>
+         <colorOverride id="org.eclipse.cdt.ui.ColoredLabels.match_highlight"       value="17,73,87"/>
 
          <!-- ======================= XML editor (WTP), e.g. .xsql / .xml ======================= -->
          <!-- WTP reads its XML syntax colour defaults from the current theme using these ids
               (colorDefinitions in org.eclipse.wst.xml.ui). Harmless when WTP is not installed;
               colours the user or a colour theme plugin sets still win. -->
-         <colorOverride id="tagBorder"             value="232,191,106"/>
-         <colorOverride id="tagName"               value="232,191,106"/>
-         <colorOverride id="tagAttributeName"      value="152,118,170"/>
-         <colorOverride id="tagAttributeValue"     value="106,168,79"/>
-         <colorOverride id="commentBorder"         value="128,128,128"/>
-         <colorOverride id="commentText"           value="128,128,128"/>
-         <colorOverride id="declBoder"             value="187,181,41"/>
-         <colorOverride id="doctypeName"           value="187,181,41"/>
-         <colorOverride id="doctypeExternalPubref" value="106,168,79"/>
-         <colorOverride id="doctypeExternalId"     value="204,120,50"/>
-         <colorOverride id="doctypeExtrenalSysref" value="106,168,79"/>
-         <colorOverride id="piBorder"              value="187,181,41"/>
-         <colorOverride id="cdataBorder"           value="204,120,50"/>
-         <colorOverride id="cdataText"             value="220,220,220"/>
-         <colorOverride id="entityReference"       value="104,151,187"/>
+         <colorOverride id="tagBorder"             value="213,183,120"/>
+         <colorOverride id="tagName"               value="213,183,120"/>
+         <colorOverride id="tagAttributeName"      value="188,190,196"/>
+         <colorOverride id="tagAttributeValue"     value="106,171,115"/>
+         <colorOverride id="commentBorder"         value="122,126,133"/>
+         <colorOverride id="commentText"           value="122,126,133"/>
+         <colorOverride id="declBoder"             value="179,174,96"/>
+         <colorOverride id="doctypeName"           value="179,174,96"/>
+         <colorOverride id="doctypeExternalPubref" value="106,171,115"/>
+         <colorOverride id="doctypeExternalId"     value="207,142,109"/>
+         <colorOverride id="doctypeExtrenalSysref" value="106,171,115"/>
+         <colorOverride id="piBorder"              value="179,174,96"/>
+         <colorOverride id="cdataBorder"           value="207,142,109"/>
+         <colorOverride id="cdataText"             value="188,190,196"/>
+         <colorOverride id="entityReference"       value="42,172,184"/>
          <!-- WTP structured editors' content assist popup (org.eclipse.wst.sse.ui) -->
-         <colorOverride id="content_assist_proposals_background"  value="43,43,43"/>
-         <colorOverride id="content_assist_proposals_foreground"  value="220,220,220"/>
-         <colorOverride id="content_assist_parameters_background" value="60,63,65"/>
-         <colorOverride id="content_assist_parameters_foreground" value="220,220,220"/>
+         <colorOverride id="content_assist_proposals_background"  value="43,45,48"/>
+         <colorOverride id="content_assist_proposals_foreground"  value="223,225,229"/>
+         <colorOverride id="content_assist_parameters_background" value="57,59,64"/>
+         <colorOverride id="content_assist_parameters_foreground" value="223,225,229"/>
 
          <!-- ======================= Compare editor (Text Compare) ======================= -->
          <!-- TextMergeViewer (org.eclipse.compare) blends these into the editor background:
               100% for the lines around the selected change, 40% for the lines around the
               other changes, 15% for the background of changed words, 3% for the bands in
               the centre and overview rulers. The light defaults (black / blue / red) all but
-              vanish on 43,43,43. A two-way compare uses OUTGOING only; a three-way merge
-              (team synchronize) uses all three. Outgoing and incoming are the Eclipse 4.x
-              dark theme values; conflicts use this theme's error red, because the 4.x red
-              (240,15,66) gives a changed-word background barely lighter than the editor.
+              vanish on a dark editor. A two-way compare uses OUTGOING only; a three-way merge
+              (team synchronize) uses all three. IntelliJ's diff colours from the theme:
+              outgoing (and every change of a two-way compare) the accent blue, incoming the
+              green of strings, conflicts IntelliJ's red.
               Colours set in Colors and Fonts > Text Compare still win. -->
-         <colorOverride id="OUTGOING_COLOR"    value="238,238,238"/>
-         <colorOverride id="INCOMING_COLOR"    value="31,179,235"/>
-         <colorOverride id="CONFLICTING_COLOR" value="255,110,110"/>
+         <colorOverride id="OUTGOING_COLOR"    value="107,155,250"/>
+         <colorOverride id="INCOMING_COLOR"    value="106,171,115"/>
+         <colorOverride id="CONFLICTING_COLOR" value="247,84,100"/>
 
          <!-- ======================= Debug console ======================= -->
-         <colorOverride id="org.eclipse.debug.ui.console.background"  value="43,43,43"/>
-         <colorOverride id="org.eclipse.debug.ui.console.stream.out"  value="210,210,210"/>
-         <colorOverride id="org.eclipse.debug.ui.console.stream.in"   value="110,200,140"/>
-         <colorOverride id="org.eclipse.debug.ui.console.stream.err"  value="255,110,110"/>
+         <colorOverride id="org.eclipse.debug.ui.console.background"  value="30,31,34"/>
+         <colorOverride id="org.eclipse.debug.ui.console.stream.out"  value="188,190,196"/>
+         <colorOverride id="org.eclipse.debug.ui.console.stream.in"   value="106,171,115"/>
+         <colorOverride id="org.eclipse.debug.ui.console.stream.err"  value="247,84,100"/>
 
          <!-- ======================= Workbench tab folders ======================= -->
-         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_TAB_BG_START" value="70,73,75"/>
-         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_TAB_BG_END"   value="60,63,65"/>
-         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_TAB_TEXT_COLOR" value="235,235,235"/>
-         <colorOverride id="org.eclipse.ui.workbench.INACTIVE_TAB_BG_START" value="50,52,54"/>
-         <colorOverride id="org.eclipse.ui.workbench.INACTIVE_TAB_BG_END"   value="43,43,43"/>
-         <colorOverride id="org.eclipse.ui.workbench.INACTIVE_TAB_TEXT_COLOR" value="170,170,170"/>
-         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_NOFOCUS_TAB_BG_START" value="50,52,54"/>
-         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_NOFOCUS_TAB_BG_END"   value="43,43,43"/>
-         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_NOFOCUS_TAB_TEXT_COLOR" value="200,200,200"/>
+         <!-- The tab row is the panel colour (#2B2D30, set by DarkThemeStartup); the selected
+              tab is raised from it: lighter in the active part, a step lighter elsewhere. -->
+         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_TAB_BG_START" value="30,31,34"/>
+         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_TAB_BG_END"   value="30,31,34"/>
+         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_TAB_TEXT_COLOR" value="223,225,229"/>
+         <colorOverride id="org.eclipse.ui.workbench.INACTIVE_TAB_BG_START" value="43,45,48"/>
+         <colorOverride id="org.eclipse.ui.workbench.INACTIVE_TAB_BG_END"   value="43,45,48"/>
+         <colorOverride id="org.eclipse.ui.workbench.INACTIVE_TAB_TEXT_COLOR" value="147,150,155"/>
+         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_NOFOCUS_TAB_BG_START" value="43,45,48"/>
+         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_NOFOCUS_TAB_BG_END"   value="43,45,48"/>
+         <colorOverride id="org.eclipse.ui.workbench.ACTIVE_NOFOCUS_TAB_TEXT_COLOR" value="206,208,214"/>
          <data name="org.eclipse.ui.workbench.ACTIVE_TAB_HIGHLIGHT" value="false"/>
 
          <!-- ======================= Misc workbench colours ======================= -->
-         <colorOverride id="HYPERLINK_COLOR"                value="86,156,214"/>
-         <colorOverride id="ACTIVE_HYPERLINK_COLOR"         value="120,180,230"/>
-         <colorOverride id="QUALIFIER_COLOR"                value="150,150,150"/>
-         <colorOverride id="DECORATIONS_COLOR"              value="170,150,100"/>
-         <colorOverride id="COUNTER_COLOR"                  value="120,170,120"/>
-         <colorOverride id="ERROR_COLOR"                    value="255,110,110"/>
-         <colorOverride id="CONTENT_ASSIST_BACKGROUND_COLOR" value="60,63,65"/>
-         <colorOverride id="CONTENT_ASSIST_FOREGROUND_COLOR" value="220,220,220"/>
+         <colorOverride id="HYPERLINK_COLOR"                value="107,155,250"/>
+         <colorOverride id="ACTIVE_HYPERLINK_COLOR"         value="143,180,252"/>
+         <colorOverride id="QUALIFIER_COLOR"                value="147,150,155"/>
+         <colorOverride id="DECORATIONS_COLOR"              value="179,174,96"/>
+         <colorOverride id="COUNTER_COLOR"                  value="106,171,115"/>
+         <colorOverride id="ERROR_COLOR"                    value="247,84,100"/>
+         <colorOverride id="CONTENT_ASSIST_BACKGROUND_COLOR" value="43,45,48"/>
+         <colorOverride id="CONTENT_ASSIST_FOREGROUND_COLOR" value="223,225,229"/>
       </theme>
    </extension>
 

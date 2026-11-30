@@ -49,3 +49,10 @@ $RECYCLE.BIN/
 .idea/
 *.swp
 *~
+
+# ---------------------------------------------------------------
+# Build output of the editor plugins, and local leftovers
+# ---------------------------------------------------------------
+/plugin-*/build/
+/dist.txt
+/JavadocHoverStyleSheet.css

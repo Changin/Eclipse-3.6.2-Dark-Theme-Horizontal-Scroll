@@ -75,7 +75,7 @@ final class ReadableColors implements Listener {
 	private static final String[] STYLE_KEYS = new String[16];
 
 	private static final double MIN_CONTRAST = 4.5;
-	/** Backgrounds up to this relative luminance count as dark (43,43,43 is 0.024). */
+	/** Backgrounds up to this relative luminance count as dark (the panels, #2B2D30, are 0.026). */
 	private static final double DARK_BACKGROUND = 0.18;
 	private static final int MAX_CACHE = 4096;
 	/** Upper bound of rows checked per paint (a screen holds far fewer). */

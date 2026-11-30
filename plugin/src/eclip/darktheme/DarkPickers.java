@@ -52,12 +52,15 @@ final class DarkPickers {
 	/** LOGFONT quality: grey smoothing (no ClearType colours). */
 	private static final byte ANTIALIASED_QUALITY = 4;
 
-	/** Calendar colours by MCSC_ index: background, text, title background, title text, month background, other months' days. */
-	private static final int[] CALENDAR_COLORS = { ref(43, 43, 43), ref(220, 220, 220), ref(120, 160, 210),
-			ref(20, 20, 20), ref(43, 43, 43), ref(130, 130, 130) };
+	/**
+	 * Calendar colours by MCSC_ index: background, text, title background, title text, month background,
+	 * other months' days. The title colours also mark the selected day.
+	 */
+	private static final int[] CALENDAR_COLORS = { ref(Palette.PANEL), ref(Palette.TEXT), ref(Palette.SELECTION),
+			ref(Palette.TEXT), ref(Palette.PANEL), ref(Palette.HINT) };
 
-	/** Lightness range of an inverted field: white becomes 0.22 (56, the field colour), black 0.863 (220, the text colour). */
-	private static final float DARKEST = 0.22f, LIGHTEST = 0.863f;
+	/** Lightness range of an inverted field: white becomes the field colour, black the text colour. */
+	private static final float DARKEST = Palette.lightness(Palette.FIELD), LIGHTEST = Palette.lightness(Palette.TEXT);
 
 	/** Null when the window procedure hook is not available: the drop-down calendar stays light. */
 	private final WindowHooks hooks;
@@ -323,5 +326,9 @@ final class DarkPickers {
 
 	private static int ref(int r, int g, int b) {
 		return r | (g << 8) | (b << 16);
+	}
+
+	private static int ref(RGB c) {
+		return ref(c.red, c.green, c.blue);
 	}
 }

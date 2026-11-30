@@ -66,15 +66,15 @@ final class DarkForms {
 	private static final int MAX_RECOLOURS = 10;
 
 	/** Heading: gradient from top to bottom, separator lines, hover backgrounds of the title. */
-	private static final RGB HEAD_TOP = new RGB(60, 63, 65);
-	private static final RGB HEAD_BOTTOM = new RGB(43, 43, 43);
-	private static final RGB KEYLINE1 = new RGB(75, 75, 75);
-	private static final RGB KEYLINE2 = new RGB(30, 30, 30);
-	private static final RGB HOVER_LIGHT = new RGB(66, 70, 74);
-	private static final RGB HOVER_FULL = new RGB(80, 84, 88);
+	private static final RGB HEAD_TOP = Palette.SURFACE_RAISED;
+	private static final RGB HEAD_BOTTOM = Palette.PANEL;
+	private static final RGB KEYLINE1 = Palette.SEPARATOR;
+	private static final RGB KEYLINE2 = Palette.SEPARATOR;
+	private static final RGB HOVER_LIGHT = Palette.HOVER;
+	private static final RGB HOVER_FULL = Palette.LINE;
 	/** Section title bar: gradient end colour (the start is the section background) and border. */
-	private static final RGB TITLE_BAR = new RGB(60, 63, 66);
-	private static final RGB TITLE_BORDER = new RGB(85, 90, 96);
+	private static final RGB TITLE_BAR = Palette.SURFACE_RAISED;
+	private static final RGB TITLE_BORDER = Palette.SEPARATOR;
 
 	private static Field titleField, labelField;
 	private static boolean noTitleField, noLabelField;

@@ -33,8 +33,10 @@ import org.eclipse.ui.texteditor.ITextEditor;
  * <ul>
  * <li>-Declip.openfile=&lt;path&gt;  file to open</li>
  * <li>-Declip.cproject=&lt;dir&gt;   instead, create a C project at dir (C nature, so CDT
- *     semantic highlighting runs) and open dir/&lt;name of openfile&gt; inside it</li>
+ *     semantic highlighting runs; a C++ file also gets the C++ nature) and open
+ *     dir/&lt;name of openfile&gt; inside it</li>
  * <li>-Declip.reveal=&lt;text&gt;     maximize window + editor, scroll to text</li>
+ * <li>-Declip.cdthover=&lt;s&gt;       with reveal: s seconds later show CDT's source hover pop-up with C++</li>
  * <li>-Declip.perspective=&lt;id&gt;  switch to this perspective first</li>
  * <li>-Declip.maximize=true       maximize the window only</li>
  * <li>-Declip.selectin=&lt;ids&gt;    select the opened file in these views</li>
@@ -117,8 +119,18 @@ public class OpenFileStartup implements IStartup {
 			String editorId = System.getProperty("eclip.editorid"); //$NON-NLS-1$
 			String projDir = System.getProperty("eclip.cproject"); //$NON-NLS-1$
 			String plainDir = System.getProperty("eclip.project"); //$NON-NLS-1$
+			// a Java project (its .classpath is written by the test script), for semantic highlighting
+			String javaDir = System.getProperty("eclip.javaproject"); //$NON-NLS-1$
 			if (projDir != null && projDir.length() > 0) {
-				IFile file = projectFile(projDir, name, new String[] { "org.eclipse.cdt.core.cnature" }); //$NON-NLS-1$
+				// a C++ file gets a C++ project (CDT: C nature plus C++ nature)
+				String[] cNatures = name.matches(".*\\.(cpp|cc|cxx|hpp|hh)") //$NON-NLS-1$
+					? new String[] { "org.eclipse.cdt.core.cnature", "org.eclipse.cdt.core.ccnature" } //$NON-NLS-1$ //$NON-NLS-2$
+					: new String[] { "org.eclipse.cdt.core.cnature" }; //$NON-NLS-1$
+				IFile file = projectFile(projDir, name, cNatures);
+				openedFile = file;
+				opened = open(page, file, editorId);
+			} else if (javaDir != null && javaDir.length() > 0) {
+				IFile file = projectFile(javaDir, name, new String[] { "org.eclipse.jdt.core.javanature" }); //$NON-NLS-1$
 				openedFile = file;
 				opened = open(page, file, editorId);
 			} else if (plainDir != null && plainDir.length() > 0) {
@@ -309,6 +321,95 @@ public class OpenFileStartup implements IStartup {
 								te.selectAndReveal(offset, 0);
 							}
 						}
+						// -Declip.openmore=<name>,<name> : open these files of the project too, then the first
+						// file again (so they are the recent files before it)
+						String more = System.getProperty("eclip.openmore"); //$NON-NLS-1$
+						if (more != null && more.length() > 0 && fileRef != null) {
+							String[] names = more.split(","); //$NON-NLS-1$
+							for (int i = 0; i < names.length; i++) {
+								try {
+									IDE.openEditor(page, fileRef.getProject().getFile(names[i].trim()), true);
+								} catch (Throwable t) {
+									// test helper only
+								}
+							}
+							if (part != null) {
+								page.activate(part);
+							}
+						}
+						// -Declip.command=<id>@<seconds> : run this command that many seconds later
+						String cmd = System.getProperty("eclip.command"); //$NON-NLS-1$
+						if (cmd != null && cmd.indexOf('@') > 0) {
+							final String cmdId = cmd.substring(0, cmd.indexOf('@'));
+							d.timerExec(Integer.parseInt(cmd.substring(cmd.indexOf('@') + 1)) * 1000, new Runnable() {
+								public void run() {
+									try {
+										org.eclipse.ui.handlers.IHandlerService hs = (org.eclipse.ui.handlers.IHandlerService)
+											wb.getService(org.eclipse.ui.handlers.IHandlerService.class);
+										hs.executeCommand(cmdId, null);
+										hoverLog("command ran: " + cmdId); //$NON-NLS-1$
+									} catch (Throwable t) {
+										hoverLog("command failed: " + t); //$NON-NLS-1$
+									}
+								}
+							});
+						}
+						// -Declip.cycletest=<seconds> : in the "Recent Files" pop-up press Ctrl+E twice, then
+						// let go of Ctrl, and write what is selected and which editor is active after that
+						String cycleTest = System.getProperty("eclip.cycletest"); //$NON-NLS-1$
+						if (cycleTest != null && cycleTest.length() > 0) {
+							d.timerExec(Integer.parseInt(cycleTest) * 1000, new Runnable() {
+								public void run() {
+									runCycleTest(d, page);
+								}
+							});
+						}
+						// -Declip.realhover=<text>|<text>... : -Declip.realhoverdelay seconds later (default 30),
+						// show the editor's own hover for each text, as when the mouse rests on it: the hover
+						// the editor picks, its information and its pop-up control (the hover manager is left
+						// out, so the pop-ups stay open for the screenshot also when the window is not active)
+						final String realHover = System.getProperty("eclip.realhover"); //$NON-NLS-1$
+						if (realHover != null && realHover.length() > 0 && te != null) {
+							final ITextEditor hoverEditor = te;
+							d.timerExec(Integer.getInteger("eclip.realhoverdelay", 30).intValue() * 1000, new Runnable() { //$NON-NLS-1$
+								public void run() {
+									showRealHovers(hoverEditor, realHover.split("\\|")); //$NON-NLS-1$
+								}
+							});
+						}
+						// -Declip.cdthover=<seconds> : that many seconds later, show the pop-up that the C/C++
+						// editor shows when the mouse rests on a name (CDT's source hover control) with a piece
+						// of C++. Made directly, without the hover manager, so it stays open for the screenshot
+						// also when the test window is not the active window (a real hover closes then).
+						String cdtHover = System.getProperty("eclip.cdthover"); //$NON-NLS-1$
+						if (cdtHover != null && cdtHover.length() > 0) {
+							hoverLog("scheduled " + System.currentTimeMillis()); //$NON-NLS-1$
+							final Shell hoverParent = page.getWorkbenchWindow().getShell();
+							d.timerExec(Integer.parseInt(cdtHover) * 1000, new Runnable() {
+								public void run() {
+									try {
+										Class c = org.eclipse.core.runtime.Platform.getBundle("org.eclipse.cdt.ui").loadClass( //$NON-NLS-1$
+											"org.eclipse.cdt.internal.ui.text.c.hover.SourceViewerInformationControl"); //$NON-NLS-1$
+										org.eclipse.jface.text.IInformationControl ic = (org.eclipse.jface.text.IInformationControl)
+											c.getConstructor(new Class[] { Shell.class, boolean.class, int.class, String.class })
+												.newInstance(new Object[] { hoverParent, Boolean.FALSE,
+													Integer.valueOf(org.eclipse.swt.SWT.LEFT_TO_RIGHT), "Press 'F2' for focus" }); //$NON-NLS-1$
+										ic.setInformation("static int add_item(u32 id, const char *name) {\n" //$NON-NLS-1$
+											+ "    if (g_total >= MAX_ITEMS) {\n" //$NON-NLS-1$
+											+ "        return -1;               // TODO: grow the buffer\n" //$NON-NLS-1$
+											+ "    }\n    sdk_print(name);\n" //$NON-NLS-1$
+											+ "    g_total += SQUARE(id) + 0x1F;  /* sum */\n" //$NON-NLS-1$
+											+ "    return g_total;\n}"); //$NON-NLS-1$
+										ic.setSize(600, 200);
+										ic.setLocation(new org.eclipse.swt.graphics.Point(700, 560));
+										ic.setVisible(true);
+										hoverLog("shown " + System.currentTimeMillis()); //$NON-NLS-1$
+									} catch (Throwable t) {
+										hoverLog("failed: " + t); //$NON-NLS-1$
+									}
+								}
+							});
+						}
 						// -Declip.selectin=id1,id2 : select the opened file in these views
 						// (expands the project) and tag their trees for the colour dump.
 						String selectIn = System.getProperty("eclip.selectin"); //$NON-NLS-1$
@@ -449,6 +550,140 @@ public class OpenFileStartup implements IStartup {
 		return IDE.openEditor(page, file);
 	}
 
+	/** See -Declip.cycletest. */
+	private static void runCycleTest(Display d, IWorkbenchPage page) {
+		try {
+			Shell[] shells = d.getShells();
+			Shell popup = null;
+			for (int i = 0; i < shells.length; i++) {
+				if ("Recent Files".equals(shells[i].getText()) && !shells[i].isDisposed()) { //$NON-NLS-1$
+					popup = shells[i];
+				}
+			}
+			if (popup == null) {
+				hoverLog("cycle: no pop-up"); //$NON-NLS-1$
+				return;
+			}
+			org.eclipse.swt.widgets.Text field = null;
+			org.eclipse.swt.widgets.Table table = null;
+			Control[] kids = popup.getChildren();
+			for (int i = 0; i < kids.length; i++) {
+				if (kids[i] instanceof org.eclipse.swt.widgets.Text) {
+					field = (org.eclipse.swt.widgets.Text) kids[i];
+				} else if (kids[i] instanceof org.eclipse.swt.widgets.Table) {
+					table = (org.eclipse.swt.widgets.Table) kids[i];
+				}
+			}
+			hoverLog("cycle: start selection " + selected(table)); //$NON-NLS-1$
+			for (int k = 0; k < 2; k++) {
+				org.eclipse.swt.widgets.Event e = new org.eclipse.swt.widgets.Event();
+				e.keyCode = 'e';
+				e.character = (char) 5; // Ctrl+E
+				e.stateMask = org.eclipse.swt.SWT.CTRL;
+				field.notifyListeners(org.eclipse.swt.SWT.KeyDown, e);
+				hoverLog("cycle: after Ctrl+E selection " + selected(table)); //$NON-NLS-1$
+			}
+			org.eclipse.swt.widgets.Event up = new org.eclipse.swt.widgets.Event();
+			up.keyCode = org.eclipse.swt.SWT.CTRL;
+			up.stateMask = org.eclipse.swt.SWT.CTRL;
+			field.notifyListeners(org.eclipse.swt.SWT.KeyUp, up);
+			IEditorPart active = page.getActiveEditor();
+			hoverLog("cycle: pop-up closed " + popup.isDisposed() + ", active editor " //$NON-NLS-1$
+				+ (active == null ? "none" : active.getTitle())); //$NON-NLS-1$
+		} catch (Throwable t) {
+			hoverLog("cycle: failed " + t); //$NON-NLS-1$
+		}
+	}
+
+	private static String selected(org.eclipse.swt.widgets.Table table) {
+		int i = table.getSelectionIndex();
+		return i + " " + (i >= 0 ? table.getItem(i).getText() : ""); //$NON-NLS-1$ //$NON-NLS-2$
+	}
+
+	/** Shows the editor's own hover pop-up for the first occurrence of each text (see -Declip.realhover). */
+	private static void showRealHovers(ITextEditor editor, String[] texts) {
+		try {
+			Object target = editor.getAdapter(org.eclipse.jface.text.ITextOperationTarget.class);
+			if (!(target instanceof org.eclipse.jface.text.TextViewer)) {
+				hoverLog("no text viewer: " + target); //$NON-NLS-1$
+				return;
+			}
+			org.eclipse.jface.text.TextViewer viewer = (org.eclipse.jface.text.TextViewer) target;
+			String content = viewer.getDocument().get();
+			java.lang.reflect.Method getHover = org.eclipse.jface.text.TextViewer.class.getDeclaredMethod(
+				"getTextHover", new Class[] { int.class, int.class }); //$NON-NLS-1$
+			getHover.setAccessible(true);
+			int y = 100;
+			for (int i = 0; i < texts.length; i++) {
+				// "Counter::^create": the hover is asked for at the ^ inside the text (default: its start)
+				int mark = texts[i].indexOf('^');
+				int offset = content.indexOf(texts[i].replace("^", "")); //$NON-NLS-1$ //$NON-NLS-2$
+				if (offset >= 0 && mark > 0) {
+					offset += mark;
+				}
+				if (offset < 0) {
+					hoverLog("not found: " + texts[i]); //$NON-NLS-1$
+					continue;
+				}
+				// the hover for no modifier key (CDT registers it for state mask 0), else the default one
+				org.eclipse.jface.text.ITextHover hover = (org.eclipse.jface.text.ITextHover) getHover.invoke(viewer,
+					new Object[] { Integer.valueOf(offset), Integer.valueOf(0) });
+				if (hover == null) {
+					hover = (org.eclipse.jface.text.ITextHover) getHover.invoke(viewer,
+						new Object[] { Integer.valueOf(offset), Integer.valueOf(org.eclipse.jface.text.ITextViewerExtension2.DEFAULT_HOVER_STATE_MASK) });
+				}
+				if (hover == null) {
+					hoverLog("no hover: " + texts[i]); //$NON-NLS-1$
+					continue;
+				}
+				org.eclipse.jface.text.IRegion region = hover.getHoverRegion(viewer, offset);
+				Object info = hover instanceof org.eclipse.jface.text.ITextHoverExtension2
+					? ((org.eclipse.jface.text.ITextHoverExtension2) hover).getHoverInfo2(viewer, region)
+					: hover.getHoverInfo(viewer, region);
+				if (info == null) {
+					hoverLog("no information: " + texts[i]); //$NON-NLS-1$
+					continue;
+				}
+				org.eclipse.jface.text.IInformationControlCreator creator = hover instanceof org.eclipse.jface.text.ITextHoverExtension
+					? ((org.eclipse.jface.text.ITextHoverExtension) hover).getHoverControlCreator() : null;
+				Shell shell = viewer.getControl().getShell();
+				org.eclipse.jface.text.IInformationControl ic = creator != null ? creator.createInformationControl(shell)
+					: new org.eclipse.jface.text.DefaultInformationControl(shell);
+				if (ic instanceof org.eclipse.jface.text.IInformationControlExtension2) {
+					((org.eclipse.jface.text.IInformationControlExtension2) ic).setInput(info);
+				} else {
+					ic.setInformation(info.toString());
+				}
+				org.eclipse.swt.graphics.Point size = ic.computeSizeHint();
+				int w = Math.min(Math.max(size.x, 200), 760);
+				int h = Math.min(Math.max(size.y, 40), 320);
+				ic.setSize(w, h);
+				ic.setLocation(new org.eclipse.swt.graphics.Point(900, y));
+				ic.setVisible(true);
+				hoverLog("shown '" + texts[i] + "' by " + hover.getClass().getName() + " in " + ic.getClass().getName() //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+					+ " at 900," + y + " " + w + "x" + h); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+				y += h + 20;
+			}
+		} catch (Throwable t) {
+			hoverLog("failed: " + t); //$NON-NLS-1$
+		}
+	}
+
+	/** -Declip.cdthoverlog=&lt;file&gt; : what became of the -Declip.cdthover pop-up. */
+	private static void hoverLog(String line) {
+		String file = System.getProperty("eclip.cdthoverlog"); //$NON-NLS-1$
+		if (file == null || file.length() == 0) {
+			return;
+		}
+		try {
+			java.io.FileWriter w = new java.io.FileWriter(file, true);
+			w.write(line + "\n"); //$NON-NLS-1$
+			w.close();
+		} catch (Throwable t) {
+			// test helper only
+		}
+	}
+
 	/** Creates (once) project "demo" located at dir with the given natures and returns dir/name. */
 	private static IFile projectFile(String dir, String name, String[] natures) throws Exception {
 		IWorkspace ws = ResourcesPlugin.getWorkspace();
@@ -461,6 +696,15 @@ public class OpenFileStartup implements IStartup {
 		}
 		if (!p.isOpen()) {
 			p.open(null);
+		}
+		// A workspace reused after a test run that was stopped (not shut down) can come back with
+		// the project but without its natures: set them again.
+		if (natures.length > 0) {
+			IProjectDescription desc = p.getDescription();
+			if (!java.util.Arrays.asList(desc.getNatureIds()).containsAll(java.util.Arrays.asList(natures))) {
+				desc.setNatureIds(natures);
+				p.setDescription(desc, null);
+			}
 		}
 		return p.getFile(name);
 	}

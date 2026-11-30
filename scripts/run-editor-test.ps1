@@ -28,6 +28,9 @@
 #   -CompareTest            open a maximized Text Compare editor (CompareTest) and write its colours
 #                           and part positions to research\compare-<Tag>.txt
 #   -Compare3               with -CompareTest: a three-way compare (outgoing, incoming, conflict)
+#   -JavaProject            with -Project: make the project a Java project (source and output in the
+#                           project folder, minimal java.lang from testproj\jre-stub, Java 5 compliance),
+#                           so the Java editor shows semantic highlighting
 param([string]$Tag = "xsql-before",
     [string]$Ecl = "$(Split-Path -Parent $PSScriptRoot)\xsql-test\eclipse",
     [string]$File = "$(Split-Path -Parent $PSScriptRoot)\testproj\sample.xsql",
@@ -38,7 +41,7 @@ param([string]$Tag = "xsql-before",
     [int]$WaitSeconds = 75, [string]$AddFile = "", [switch]$DumpToolbars,
     [string]$HScroll = "none", [switch]$WheelTest, [string]$WheelExpect = "plugin", [string]$WheelTrees = "",
     [string]$PluginCustomization = "$(Split-Path -Parent $PSScriptRoot)\scripts\pc.ini", [switch]$ConsoleTest,
-    [switch]$CompareTest, [switch]$Compare3)
+    [switch]$CompareTest, [switch]$Compare3, [switch]$JavaProject)
 $root = Split-Path -Parent $PSScriptRoot
 $jdk = "$env:USERPROFILE\.jdks\jdk-21.0.4"
 $plugins = "$Ecl\plugins"
@@ -145,8 +148,31 @@ if ($Project) {
     if (Test-Path $pd) { Remove-Item -Recurse -Force $pd }
     New-Item -ItemType Directory -Force -Path $pd | Out-Null
     if ($ProjectFrom -ne "") { Copy-Item "$ProjectFrom\*" $pd } else { Copy-Item $File $pd }
-    "project files: $((Get-ChildItem $pd -Name) -join ', ')" | Add-Content $log
-    $extra += "-Declip.project=$pd"
+    if ($JavaProject) {
+        # JDT 3.6 cannot read the class library of Java 21, so the project gets minimal java.lang
+        # stand-ins instead (testproj\jre-stub, compiled with ECJ to Java 5 class files): enough for
+        # bindings, and so for semantic highlighting, in a file that uses only its own types.
+        $stubOut = "$pd\.jre-stub-classes"
+        $emptyBoot = "$pd\.jre-stub-boot"
+        New-Item -ItemType Directory -Force -Path $stubOut, $emptyBoot | Out-Null
+        $stubSrc = @(Get-ChildItem "$root\testproj\jre-stub" -Recurse -Filter *.java | ForEach-Object { $_.FullName })
+        & "$jdk\bin\java.exe" -jar "$root\tools\ecj-3.33.0.jar" -1.5 -nowarn -bootclasspath $emptyBoot -d $stubOut @stubSrc *>> $log
+        "jre stub ecj exit=$LASTEXITCODE" | Add-Content $log
+        & "$jdk\bin\jar.exe" cf "$pd\jre-stub.jar" -C $stubOut . *>> $log
+        Remove-Item -Recurse -Force $stubOut, $emptyBoot
+        $cpXml = '<?xml version="1.0" encoding="UTF-8"?>' + "`r`n<classpath>`r`n" +
+            "`t<classpathentry kind=`"src`" path=`"`"/>`r`n`t<classpathentry kind=`"lib`" path=`"jre-stub.jar`"/>`r`n" +
+            "`t<classpathentry kind=`"output`" path=`"`"/>`r`n</classpath>`r`n"
+        [System.IO.File]::WriteAllText("$pd\.classpath", $cpXml)
+        # JDT 3.6 does not know Java 21 and keeps its own default compliance (1.4), which rejects
+        # generics and annotations: the project compiles as Java 5 instead.
+        New-Item -ItemType Directory -Force -Path "$pd\.settings" | Out-Null
+        [System.IO.File]::WriteAllText("$pd\.settings\org.eclipse.jdt.core.prefs",
+            "eclipse.preferences.version=1`r`norg.eclipse.jdt.core.compiler.codegen.targetPlatform=1.5`r`n" +
+            "org.eclipse.jdt.core.compiler.compliance=1.5`r`norg.eclipse.jdt.core.compiler.source=1.5`r`n")
+    }
+    "project files: $((Get-ChildItem $pd -Name -Force) -join ', ')" | Add-Content $log
+    if ($JavaProject) { $extra += "-Declip.javaproject=$pd" } else { $extra += "-Declip.project=$pd" }
 }
 "plugin customization: $PluginCustomization" | Add-Content $log
 $la = @("-data", $ws, "-clean", "-nosplash", "-pluginCustomization", $PluginCustomization, "-vmargs") +

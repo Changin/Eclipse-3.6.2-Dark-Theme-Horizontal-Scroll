@@ -1,5 +1,6 @@
 #
-# Eclip Dark - lightweight editor-only dark preferences for Eclipse 3.6.
+# Eclip Dark - lightweight editor-only dark preferences for Eclipse 3.6,
+# in the colours of IntelliJ's dark theme (New UI: editor #1E1F22).
 #
 # Use this if you cannot install the dropin plugin. It darkens the text editor
 # (background, foreground, current line, selection, line numbers), C/C++ (CDT) and
@@ -12,95 +13,124 @@
 #         re-check "System Default" for Background colour (or import a light .epf).
 #
 file_export_version=3.0
-/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.Background=43,43,43
+/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.Background=30,31,34
 /instance/org.eclipse.ui.editors/AbstractTextEditor.Color.Background.SystemDefault=false
-/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.Foreground=220,220,220
+/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.Foreground=188,190,196
 /instance/org.eclipse.ui.editors/AbstractTextEditor.Color.Foreground.SystemDefault=false
-/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.SelectionBackground=55,85,120
+/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.SelectionBackground=33,66,131
 /instance/org.eclipse.ui.editors/AbstractTextEditor.Color.SelectionBackground.SystemDefault=false
-/instance/org.eclipse.ui.editors/currentLineColor=50,50,55
-/instance/org.eclipse.ui.editors/lineNumberColor=128,128,128
-/instance/org.eclipse.ui.editors/printMarginColor=70,70,70
-/instance/org.eclipse.jdt.ui/content_assist_proposals_background=43,43,43
-/instance/org.eclipse.jdt.ui/content_assist_proposals_foreground=220,220,220
+/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.SelectionForeground=188,190,196
+/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.SelectionForeground.SystemDefault=false
+/instance/org.eclipse.ui.editors/currentLineColor=38,40,46
+/instance/org.eclipse.ui.editors/lineNumberColor=75,80,89
+/instance/org.eclipse.ui.editors/printMarginColor=57,59,64
+/instance/org.eclipse.jdt.ui/content_assist_proposals_background=43,45,48
+/instance/org.eclipse.jdt.ui/content_assist_proposals_foreground=223,225,229
 #
 # C/C++ editor (CDT). Harmless if CDT is not installed.
-/instance/org.eclipse.cdt.ui/c_default=220,220,220
-/instance/org.eclipse.cdt.ui/c_keyword=204,120,50
-/instance/org.eclipse.cdt.ui/c_type=204,120,50
-/instance/org.eclipse.cdt.ui/c_string=106,168,79
-/instance/org.eclipse.cdt.ui/c_operators=220,220,220
-/instance/org.eclipse.cdt.ui/c_braces=220,220,220
-/instance/org.eclipse.cdt.ui/c_numbers=104,151,187
-/instance/org.eclipse.cdt.ui/c_single_line_comment=128,128,128
-/instance/org.eclipse.cdt.ui/c_multi_line_comment=128,128,128
-/instance/org.eclipse.cdt.ui/c_comment_task_tag=160,180,210
-/instance/org.eclipse.cdt.ui/pp_directive=187,181,41
-/instance/org.eclipse.cdt.ui/pp_header=106,168,79
-/instance/org.eclipse.cdt.ui/pp_default=220,220,220
-/instance/org.eclipse.cdt.ui/asm_directive=204,120,50
-/instance/org.eclipse.cdt.ui/asm_label=204,120,50
-/instance/org.eclipse.cdt.ui/semanticHighlighting.field.color=152,118,170
-/instance/org.eclipse.cdt.ui/semanticHighlighting.staticField.color=152,118,170
-/instance/org.eclipse.cdt.ui/semanticHighlighting.methodDeclaration.color=255,198,109
-/instance/org.eclipse.cdt.ui/semanticHighlighting.functionDeclaration.color=255,198,109
-/instance/org.eclipse.cdt.ui/semanticHighlighting.staticMethod.color=220,220,220
-/instance/org.eclipse.cdt.ui/semanticHighlighting.method.color=255,198,109
-/instance/org.eclipse.cdt.ui/semanticHighlighting.function.color=255,198,109
-/instance/org.eclipse.cdt.ui/semanticHighlighting.localVariableDeclaration.color=220,220,220
-/instance/org.eclipse.cdt.ui/semanticHighlighting.localVariable.color=220,220,220
-/instance/org.eclipse.cdt.ui/semanticHighlighting.globalVariable.color=152,118,170
-/instance/org.eclipse.cdt.ui/semanticHighlighting.parameterVariable.color=220,220,220
-/instance/org.eclipse.cdt.ui/semanticHighlighting.templateParameter.color=180,140,100
-/instance/org.eclipse.cdt.ui/semanticHighlighting.class.color=120,190,160
-/instance/org.eclipse.cdt.ui/semanticHighlighting.enum.color=120,190,160
-/instance/org.eclipse.cdt.ui/semanticHighlighting.typedef.color=120,190,160
-/instance/org.eclipse.cdt.ui/semanticHighlighting.enumerator.color=152,118,170
-/instance/org.eclipse.cdt.ui/semanticHighlighting.macroSubstitution.color=187,181,41
-/instance/org.eclipse.cdt.ui/semanticHighlighting.macroDefinition.color=187,181,41
-/instance/org.eclipse.cdt.ui/semanticHighlighting.namespace.color=220,220,220
-/instance/org.eclipse.cdt.ui/semanticHighlighting.label.color=220,220,220
-/instance/org.eclipse.cdt.ui/semanticHighlighting.problem.color=255,110,110
+/instance/org.eclipse.cdt.ui/c_default=188,190,196
+/instance/org.eclipse.cdt.ui/c_keyword=207,142,109
+/instance/org.eclipse.cdt.ui/c_type=207,142,109
+/instance/org.eclipse.cdt.ui/c_string=106,171,115
+/instance/org.eclipse.cdt.ui/c_operators=188,190,196
+/instance/org.eclipse.cdt.ui/c_braces=188,190,196
+/instance/org.eclipse.cdt.ui/c_numbers=42,172,184
+/instance/org.eclipse.cdt.ui/c_single_line_comment=122,126,133
+/instance/org.eclipse.cdt.ui/c_multi_line_comment=122,126,133
+/instance/org.eclipse.cdt.ui/c_comment_task_tag=139,179,61
+/instance/org.eclipse.cdt.ui/pp_directive=179,174,96
+/instance/org.eclipse.cdt.ui/pp_header=106,171,115
+/instance/org.eclipse.cdt.ui/pp_default=188,190,196
+/instance/org.eclipse.cdt.ui/asm_directive=207,142,109
+/instance/org.eclipse.cdt.ui/asm_label=207,142,109
+/instance/org.eclipse.cdt.ui/semanticHighlighting.field.color=199,125,187
+/instance/org.eclipse.cdt.ui/semanticHighlighting.staticField.color=199,125,187
+/instance/org.eclipse.cdt.ui/semanticHighlighting.methodDeclaration.color=86,168,245
+/instance/org.eclipse.cdt.ui/semanticHighlighting.functionDeclaration.color=86,168,245
+/instance/org.eclipse.cdt.ui/semanticHighlighting.staticMethod.color=87,170,247
+/instance/org.eclipse.cdt.ui/semanticHighlighting.method.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.function.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.localVariableDeclaration.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.localVariable.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.globalVariable.color=199,125,187
+/instance/org.eclipse.cdt.ui/semanticHighlighting.parameterVariable.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.templateParameter.color=22,186,172
+/instance/org.eclipse.cdt.ui/semanticHighlighting.class.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.enum.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.typedef.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.enumerator.color=199,125,187
+/instance/org.eclipse.cdt.ui/semanticHighlighting.macroSubstitution.color=179,174,96
+/instance/org.eclipse.cdt.ui/semanticHighlighting.macroDefinition.color=179,174,96
+/instance/org.eclipse.cdt.ui/semanticHighlighting.namespace.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.label.color=188,190,196
+/instance/org.eclipse.cdt.ui/semanticHighlighting.problem.color=247,84,100
 /instance/org.eclipse.cdt.ui/semanticHighlighting.externalSDK.color=180,140,220
-/instance/org.eclipse.cdt.ui/semanticHighlighting.overloadedOperator.color=204,120,50
-/instance/org.eclipse.cdt.ui/inactiveCodeColor=55,55,55
-/instance/org.eclipse.cdt.ui/content_assist_proposals_background=43,43,43
-/instance/org.eclipse.cdt.ui/content_assist_proposals_foreground=220,220,220
-/instance/org.eclipse.cdt.ui/content_assist_parameters_background=60,63,65
-/instance/org.eclipse.cdt.ui/content_assist_parameters_foreground=220,220,220
-/instance/org.eclipse.cdt.ui/buildConsoleBackgroundColor=43,43,43
-/instance/org.eclipse.cdt.ui/buildConsoleOutputStreamColor=210,210,210
-/instance/org.eclipse.cdt.ui/buildConsoleInfoStreamColor=120,160,220
-/instance/org.eclipse.cdt.ui/buildConsoleErrorStreamColor=255,110,110
-/instance/org.eclipse.cdt.ui/buildConsoleProblemBackgroundColor=80,40,40
-/instance/org.eclipse.cdt.ui/buildConsoleProblemHighlightedColor=255,110,110
+/instance/org.eclipse.cdt.ui/semanticHighlighting.overloadedOperator.color=207,142,109
+/instance/org.eclipse.cdt.ui/inactiveCodeColor=43,45,48
+/instance/org.eclipse.cdt.ui/matchingBracketsColor=111,115,122
+/instance/org.eclipse.cdt.ui/sourceHoverBackgroundColor=43,45,48
+/instance/org.eclipse.cdt.ui/sourceHoverBackgroundColor.SystemDefault=false
+# C/C++ styles as in IntelliJ (CLion): no bold; global variables and macros coloured;
+# calls into external headers (printf, standard library) drawn like any other call.
+/instance/org.eclipse.cdt.ui/c_keyword_bold=false
+/instance/org.eclipse.cdt.ui/c_type_bold=false
+/instance/org.eclipse.cdt.ui/pp_directive_bold=false
+/instance/org.eclipse.cdt.ui/asm_directive_bold=false
+/instance/org.eclipse.cdt.ui/asm_label_bold=false
+/instance/org.eclipse.cdt.ui/c_comment_task_tag_bold=false
+/instance/org.eclipse.cdt.ui/c_comment_task_tag_italic=true
+/instance/org.eclipse.cdt.ui/semanticHighlighting.methodDeclaration.bold=false
+/instance/org.eclipse.cdt.ui/semanticHighlighting.functionDeclaration.bold=false
+/instance/org.eclipse.cdt.ui/semanticHighlighting.function.bold=false
+/instance/org.eclipse.cdt.ui/semanticHighlighting.templateParameter.bold=false
+/instance/org.eclipse.cdt.ui/semanticHighlighting.externalSDK.bold=false
+/instance/org.eclipse.cdt.ui/semanticHighlighting.externalSDK.enabled=false
+/instance/org.eclipse.cdt.ui/semanticHighlighting.globalVariable.enabled=true
+/instance/org.eclipse.cdt.ui/semanticHighlighting.macroDefinition.enabled=true
+/instance/org.eclipse.cdt.ui/semanticHighlighting.macroSubstitution.enabled=true
+# Doxygen comments (C/C++ > Editor > Documentation tool comments: Doxygen)
+/instance/org.eclipse.cdt.ui/org.eclipse.cdt.internal.ui.text.doctools.doxygen.multi=95,130,107
+/instance/org.eclipse.cdt.ui/org.eclipse.cdt.internal.ui.text.doctools.doxygen.multi_italic=true
+/instance/org.eclipse.cdt.ui/org.eclipse.cdt.internal.ui.text.doctools.doxygen.single=95,130,107
+/instance/org.eclipse.cdt.ui/org.eclipse.cdt.internal.ui.text.doctools.doxygen.single_italic=true
+/instance/org.eclipse.cdt.ui/org.eclipse.cdt.internal.ui.text.doctools.doxygen.recognizedTag=103,163,124
+/instance/org.eclipse.cdt.ui/content_assist_proposals_background=43,45,48
+/instance/org.eclipse.cdt.ui/content_assist_proposals_foreground=223,225,229
+/instance/org.eclipse.cdt.ui/content_assist_parameters_background=57,59,64
+/instance/org.eclipse.cdt.ui/content_assist_parameters_foreground=223,225,229
+/instance/org.eclipse.cdt.ui/buildConsoleBackgroundColor=30,31,34
+/instance/org.eclipse.cdt.ui/buildConsoleOutputStreamColor=188,190,196
+/instance/org.eclipse.cdt.ui/buildConsoleInfoStreamColor=107,155,250
+/instance/org.eclipse.cdt.ui/buildConsoleErrorStreamColor=247,84,100
+/instance/org.eclipse.cdt.ui/buildConsoleProblemBackgroundColor=64,47,51
+/instance/org.eclipse.cdt.ui/buildConsoleProblemHighlightedColor=247,84,100
 #
 # XML editor (WTP), used for .xsql/.xml files. Harmless if WTP is not installed.
 # Format: foreground | background | bold [| italic]
-/instance/org.eclipse.wst.xml.ui/tagBorder=#E8BF6A | null | false
-/instance/org.eclipse.wst.xml.ui/tagName=#E8BF6A | null | false
-/instance/org.eclipse.wst.xml.ui/tagAttributeName=#9876AA | null | false
-/instance/org.eclipse.wst.xml.ui/tagAttributeValue=#6AA84F | null | false | true
-/instance/org.eclipse.wst.xml.ui/commentBorder=#808080 | null | false
-/instance/org.eclipse.wst.xml.ui/commentText=#808080 | null | false
-/instance/org.eclipse.wst.xml.ui/declBoder=#BBB529 | null | false
-/instance/org.eclipse.wst.xml.ui/doctypeName=#BBB529 | null | false
-/instance/org.eclipse.wst.xml.ui/doctypeExternalPubref=#6AA84F | null | false
-/instance/org.eclipse.wst.xml.ui/doctypeExternalId=#CC7832 | null | false
-/instance/org.eclipse.wst.xml.ui/doctypeExtrenalSysref=#6AA84F | null | false
-/instance/org.eclipse.wst.xml.ui/piBorder=#BBB529 | null | false
-/instance/org.eclipse.wst.xml.ui/cdataBorder=#CC7832 | null | false
-/instance/org.eclipse.wst.xml.ui/cdataText=#DCDCDC | null | false
-/instance/org.eclipse.wst.xml.ui/entityReference=#6897BB | null | false
-/instance/org.eclipse.ui.editors/matchingTagIndicationColor=64,80,64
+/instance/org.eclipse.wst.xml.ui/tagBorder=#D5B778 | null | false
+/instance/org.eclipse.wst.xml.ui/tagName=#D5B778 | null | false
+/instance/org.eclipse.wst.xml.ui/tagAttributeName=#BCBEC4 | null | false
+/instance/org.eclipse.wst.xml.ui/tagAttributeValue=#6AAB73 | null | false
+/instance/org.eclipse.wst.xml.ui/commentBorder=#7A7E85 | null | false
+/instance/org.eclipse.wst.xml.ui/commentText=#7A7E85 | null | false
+/instance/org.eclipse.wst.xml.ui/declBoder=#B3AE60 | null | false
+/instance/org.eclipse.wst.xml.ui/doctypeName=#B3AE60 | null | false
+/instance/org.eclipse.wst.xml.ui/doctypeExternalPubref=#6AAB73 | null | false
+/instance/org.eclipse.wst.xml.ui/doctypeExternalId=#CF8E6D | null | false
+/instance/org.eclipse.wst.xml.ui/doctypeExtrenalSysref=#6AAB73 | null | false
+/instance/org.eclipse.wst.xml.ui/piBorder=#B3AE60 | null | false
+/instance/org.eclipse.wst.xml.ui/cdataBorder=#CF8E6D | null | false
+/instance/org.eclipse.wst.xml.ui/cdataText=#BCBEC4 | null | false
+/instance/org.eclipse.wst.xml.ui/entityReference=#2AACB8 | null | false
+/instance/org.eclipse.ui.editors/matchingTagIndicationColor=55,59,57
 #
 # Highlight bands (mark occurrences, search hits, debugger line, rename mode)
-/instance/org.eclipse.ui.editors/org.eclipse.cdt.ui.occurrenceIndicationColor=64,80,64
-/instance/org.eclipse.ui.editors/occurrenceIndicationColor=64,80,64
-/instance/org.eclipse.ui.editors/writeOccurrenceIndicationColor=95,70,45
-/instance/org.eclipse.ui.editors/searchResultIndicationColor=100,85,40
-/instance/org.eclipse.ui.editors/currentIPColor=45,85,60
-/instance/org.eclipse.ui.editors/secondaryIPColor=40,65,50
+/instance/org.eclipse.ui.editors/org.eclipse.cdt.ui.occurrenceIndicationColor=55,59,57
+/instance/org.eclipse.ui.editors/occurrenceIndicationColor=55,59,57
+/instance/org.eclipse.ui.editors/writeOccurrenceIndicationColor=64,47,51
+/instance/org.eclipse.ui.editors/searchResultIndicationColor=45,84,63
+/instance/org.eclipse.ui.editors/currentIPColor=46,67,110
+/instance/org.eclipse.ui.editors/secondaryIPColor=38,49,72
 /instance/org.eclipse.ui.editors/linked.slave.color=45,65,95
 /instance/org.eclipse.ui.editors/jdt.linked.slave.color=45,65,95
 #
@@ -108,6 +138,6 @@ file_export_version=3.0
 # default change colours (black / blue / red) are invisible. These keys belong to the
 # default workbench theme (General > Appearance > Theme: Default); revert them in
 # General > Appearance > Colors and Fonts > Text Compare.
-/instance/org.eclipse.ui.workbench/OUTGOING_COLOR=238,238,238
-/instance/org.eclipse.ui.workbench/INCOMING_COLOR=31,179,235
-/instance/org.eclipse.ui.workbench/CONFLICTING_COLOR=255,110,110
+/instance/org.eclipse.ui.workbench/OUTGOING_COLOR=107,155,250
+/instance/org.eclipse.ui.workbench/INCOMING_COLOR=106,171,115
+/instance/org.eclipse.ui.workbench/CONFLICTING_COLOR=247,84,100
