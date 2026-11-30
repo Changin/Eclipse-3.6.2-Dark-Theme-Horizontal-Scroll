@@ -13,9 +13,17 @@ Eclipse가 어떤 자바(5 ~ 21)로 돌아도 로드됩니다.
 
 ## 플러그인
 
+### 편집기 플러그인 3종 (따로 설치)
+
+- `eclip.brackets`: 괄호 짝 색 구분, `eclip.indentguides`: 들여쓰기 안내선, `eclip.recentfiles`: 최근 파일(`Ctrl+Alt+E`),
+  `eclip.minimap`: 미니맵 뷰
+- 자세한 내용은 `dist/README-편집기플러그인.md`
+
 ### eclip.darktheme (다크 테마)
 
+- 색은 IntelliJ 다크 테마(New UI)와 같음: 편집기·콘솔 `#1E1F22`, 뷰·패널 `#2B2D30`, 구문 색도 IntelliJ와 같음
 - 에디터 배경·글자색, Java·C/C++(CDT)·XML(WTP, .xsql) 구문 색, 자동완성 팝업, 콘솔
+- C/C++ 편집기는 CLion(IntelliJ의 C/C++ IDE)처럼: 굵은 글씨 없음, 전역 변수·매크로 색, 라이브러리 함수 호출은 보통 글자색
 - 뷰(패키지 탐색기, Outline, Problems 등)의 트리·표·배경, 탭, 스크롤바
 - 어두운 배경에서 안 보이는 글자색(프레임워크가 넣은 파란 파일명, Ant 콘솔의 파랑·검정 메시지 등)을
   같은 색 계열로 밝게 다시 그림 (WCAG 명암비 4.5:1 미만일 때만)
@@ -26,10 +34,11 @@ Eclipse가 어떤 자바(5 ~ 21)로 돌아도 로드됩니다.
 
 자세한 동작, 측정값, 끄는 방법: [dist/README-다크테마.md](dist/README-다크테마.md)
 
-### eclip.hscroll (Shift + 휠 가로 스크롤)
+### eclip.hscroll (Shift + 휠 가로 스크롤 / Ctrl + 휠 빠른 세로 스크롤)
 
 - Shift + 휠 위 = 왼쪽, Shift + 휠 아래 = 오른쪽. 거리는 세로 스크롤 한 칸과 같음
-- 편집기(Java, C, XML, 텍스트)와 트리 화면(Package Explorer, Project Explorer, Navigator, C/C++ Projects 등)
+- Ctrl + 휠 위 = 위로 빠르게(5배), Ctrl + 휠 아래 = 아래로 빠르게(5배)
+- 편집기(Java, C, XML, 텍스트)와 트리 화면(Package Explorer, Project Explorer, Navigator, nexcore 탐색기, C/C++ Projects 등)
 - 편집기는 SWT 공개 API만, 트리는 SWT 내부 기능(32bit)으로 스크롤. 다크 테마와 별개로 설치·제거
 
 자세한 내용: [dist/README-가로스크롤.md](dist/README-가로스크롤.md)
@@ -152,8 +161,12 @@ The detailed guides in `dist/` are in Korean.
 
 ### eclip.darktheme
 
+- The colours of IntelliJ's dark theme (New UI): editor and consoles `#1E1F22`, views and panels
+  `#2B2D30`, IntelliJ's syntax colours
 - Editor background and text, syntax colours for Java, C/C++ (CDT) and XML (WTP, including `.xsql`),
   content assist popups, consoles
+- The C/C++ editor looks like CLion (IntelliJ's C/C++ IDE): no bold text, global variables and macros
+  coloured, calls into library headers in the normal text colour
 - Trees, tables and backgrounds of views (Package Explorer, Outline, Problems, ...), tabs, scroll bars
 - Text colours that other plugins chose for a light background (blue file names, the Ant console's blue and
   black messages, ...) are redrawn in a lighter shade of the same hue, only when their WCAG contrast
@@ -169,8 +182,9 @@ preferences once. Colours you change afterwards are kept.
 ### eclip.hscroll
 
 - Shift + wheel up scrolls left, Shift + wheel down scrolls right, by the same distance as one vertical wheel step
+- Ctrl + wheel up/down scrolls vertically at 5× speed
 - Works in text editors (Java, C, XML, plain text) and tree views (Package Explorer, Project Explorer,
-  Navigator, C/C++ Projects, ...)
+  Navigator, nexcore explorer, C/C++ Projects, ...)
 - Editors use only public SWT API; trees use SWT internals (32-bit). Installed and removed independently of the dark theme
 
 ### Install

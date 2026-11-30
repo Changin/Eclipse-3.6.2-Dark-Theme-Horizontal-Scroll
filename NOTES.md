@@ -711,3 +711,212 @@
   - 쉬는 CPU 5초: bt-after 31 ms, bt-off 62 ms, bt-prev 16 ms, bt-life 0 ms, sq-after 16 ms.
   - 회귀: RESULT_NOTES_REGRESSION
   - 관찰(이번 범위 밖): SWT.BORDER 인 List 의 테두리는 이전 jar 부터 흰 선(Windows 가 그림, DarkLists 프레임 처리 대상 아님).
+
+
+## IntelliJ 다크 색 (2026-11-20, 다크 테마 jar 갱신)
+- 요청: 첨부한 IntelliJ Dark.ectheme(JetBrains intellij-community 536da82, New UI 다크)과 잘 어울리게, IntelliJ처럼.
+  배경까지 바꾸고, 편집기와 뷰를 IntelliJ처럼 두 톤으로.
+- 빌드 환경을 새로 받음(이 PC에 자바/SDK 없음): Liberica JDK 21.0.4+9 i586 zip (SHA-1 a240a778..., BellSoft API 와 일치),
+  eclipse-SDK-3.6.2-win32.zip (SHA-1 179bd80a..., archive.eclipse.org 의 .sha1 과 일치), ecj-3.33.0.jar (SHA-1 4041d27f...,
+  Maven Central .sha1 과 일치). 바꾸기 전 소스를 다시 빌드한 클래스 39개가 배포 jar 와 바이트 단위로 같음(재현 가능 확인).
+- 설계
+  - 색을 Palette.java 한 곳으로: 편집기·콘솔·입력창 #1E1F22(EDITOR), 뷰·패널·탭 줄·팝업 #2B2D30(PANEL), 회색 단계 #393B40 /
+    #43454A / #4E5157 / #5A5D63, 글자 #DFE1E5, 편집기 글자 #BCBEC4, 구문 색. plugin.xml 과 eclip-dark.epf 는 같은 값을 글로 가짐.
+  - 이전 값과 거의 그대로 대응: HEAD_TOP 60,63,65 -> #393B40, HOVER 66,70,74 -> #43454A, TITLE_BORDER 85,90,96 -> #5A5D63 등.
+  - 입력창은 IntelliJ처럼 패널보다 어두운 #1E1F22(이전: 패널보다 밝은 56). 안내 문구 #868A91 (입력창 위 4.7:1).
+  - 주인이 색을 안 정한 StyledText 는 패널색 대신 편집기색. 편집기 눈금자(AnnotationRulerColumn, VerticalRuler,
+    OverviewRuler)는 fCanvas.getBackground() 로 칠하므로(3.6.1 소스) 두 톤이 되면 거터가 패널색으로 갈라짐 ->
+    SourceViewer/CompositeRuler 의 RulerLayout 안(3단계까지)의 Composite 는 그 StyledText 의 배경을 씀. 텍스트가 밝으면
+    (System Default) 눈금자도 건드리지 않음(이전에는 43 으로 칠했음). SourceViewer 의 1px 간격도 같은 색.
+  - 적용 단계 5 (APPLIED_VERSION 5): 단계 1~4 의 표에 "이전 버전이 쓴 값" 열을 두고, 아직 그 값인 것만 새 색으로 바꿈
+    (직접 바꾼 색, Color Theme 플러그인 색은 유지). Java 편집기 모양(키워드 굵게 끔, Javadoc·TODO 기울임, 메서드 선언·숫자
+    시맨틱 하이라이트 켬)은 워크스페이스에 값이 없을 때만 씀.
+- 발견: JDT 3.6.2 시맨틱 하이라이트 기본값(SemanticHighlightings 소스): staticMethodInvocation(켜짐, 0,0,0 기울임),
+  deprecatedMember(켜짐, 0,0,0 취소선), annotation(켜짐, 100,100,100). 색은 테마 id "org.eclipse.jdt.ui." + key + "Highlighting"
+  에서 읽음. 이전 plugin.xml 은 field/staticField/number 만 지정 -> static 메서드 호출과 deprecated 멤버가 어두운 편집기에서
+  검정으로 거의 안 보였음. 이제 21개 시맨틱 하이라이트 모두 색 지정.
+- 시험 도구: run-editor-test.ps1 -JavaProject (프로젝트 폴더를 소스·출력으로 쓰는 .classpath, JRE 라이브러리 없음: JDT 3.6 은
+  Java 21 의 클래스를 못 읽으므로 java.lang 은 안 풀리지만 파일 안의 필드·메서드·타입 바인딩은 풀림), OpenFileStartup
+  -Declip.javaproject, 시험 파일 testproj\IntelliJColors.java. 시험 복사본 cdt-test\eclipse 는 SDK 를 복사하고 eclipse.ini 에
+  -vm(JDK 21 32bit), -Dosgi.java.profile, --add-opens 를 넣음(--launcher.XXMaxPermSize 제거).
+- 발견 2: JDT 3.6 은 테마가 바뀌면 JavaUIPreferenceInitializer.setThemeBasedPreferences 로 구문 색(키워드, 문자열, 주석,
+  Javadoc 등)만 다시 읽고, 시맨틱 하이라이트 색은 JDT UI 가 시작할 때 한 번(SemanticHighlightings.initDefaults ->
+  findRGB(현재 테마)) 정함. 새 워크스페이스 첫 실행은 JDT 가 기본 테마로 먼저 시작하므로 그 세션 내내 필드가 0,0,192
+  (DarkText 가 121,121,255 로 밝혀 그림), static 호출이 검정 -> 다음 실행부터 맞음(이전 jar 도 같았음).
+  수정: watchTheme - 테마가 바뀔 때 JDT UI 번들이 ACTIVE 면 DefaultScope 의 semanticHighlighting.<key>.color 21개를
+  현재 테마 레지스트리 값으로 다시 채움(저장 안 됨, 사용자 값 우선, 기본 테마로 돌리면 JDT 원래 색). ScopedPreferenceStore 는
+  Instance 노드만 듣기 때문에 이미 열린 편집기에는 반영되지 않고 그 뒤에 여는 편집기부터 적용(새 워크스페이스는 열린 편집기 없음).
+  JDT 가 아직 시작 전이면 아무것도 안 함(DefaultScope 를 건드리면 JDT 초기화가 끌려 나와 시작이 느려지므로).
+- DarkText 의 글 영역 기준(명암비 3.0 미만만 보정)에 IntelliJ 색은 걸리지 않음: 가장 낮은 주석 #7A7E85 가 편집기 위 4.0:1,
+  현재 줄 위 3.6:1, Javadoc #5F826B 3.8:1 -> 원래 색 그대로 그려짐(픽셀 확인).
+- 결과 (최종 jar 81,023 bytes, 클래스 42개 모두 major 49, Windows 11 26200, cdt-test = SDK 3.6.2 복사본, JDK 21 32bit)
+  - 창 전체 픽셀(1024x768, Java 원근, research\shot-ij-*.png): 이전 jar 43,43,43 73.9% -> 새 jar 0 px,
+    #2B2D30 47.7%(뷰·패널·탭 줄), #1E1F22 26.2%(편집기), 현재 줄 #26282E 1.0%. 업그레이드(이전 jar 워크스페이스 재사용)도 같음.
+  - 편집기 가운데 줄: 범위 표시 막대 뒤 마커 줄부터 본문까지 30,31,34, 오른쪽 개요 줄도 30,31,34 (거터가 패널색으로 갈라지지 않음).
+  - 환경설정: 새 워크스페이스 appliedVersion=5, 편집기 30,31,34 / 188,190,196 / 선택 33,66,131, 강조 띠 새 값, JDT 스타일 8개 기록.
+    업그레이드: 43,43,43 등 이전 값이 모두 새 값으로 바뀜.
+  - 구문 색(최대화 편집기, IntelliJColors.java 를 sum() 까지 스크롤, research\shot-ij4-*.png, 정확히 같은 색 픽셀):
+    새 jar 첫 실행 = 업그레이드: 키워드 889, 필드 427, 메서드 선언 174, static 호출 25, 숫자 69, 어노테이션 64, Javadoc 942,
+    TODO 20, 문자열 26, 이전 색 0, 검정 0. deprecated oldTotal 취소선. 이전 jar 첫 실행: 필드 121,121,255(JDT 0,0,192 를 DarkText 가 밝힘).
+  - 폼 편집기(PDE plugin.xml, ijf-*): 바탕 패널색, 섹션 제목 줄 #393B40, 입력칸 #1E1F22(패널보다 어두움), 글자 읽힘.
+  - 모든 장면 workspace .log 에 eclip 0건, 쉬는 CPU 5초 0~31 ms.
+  - README 스크린샷 after-editor.png 를 새 색으로 바꿈(before-white.png 는 그대로).
+  - 시험 못 한 것: CDT(C/C++)와 WTP XML 편집기(이 SDK 에 없음, 색 값은 표/epf 일치만 확인), Windows 10, 64bit Eclipse, 실제 사용 설치본.
+
+## C/C++ 편집기를 IntelliJ(CLion) 모양으로 (2026-11-20, 다크 테마 jar 갱신)
+- 증상(사용자, C++ 사용): IntelliJ 색으로 바꾼 뒤 C++ 구문 색이 어색함. Java 편집기는 IntelliJ 글꼴 모양(굵기·기울임)까지
+  맞췄지만 CDT 는 색만 바꾸고 CDT 기본 모양이 남아 있었음.
+- 시험 환경: cdt-test\eclipse 에 CDT 7.0.2(cdt-master-7.0.2.zip, archive.eclipse.org, 57,424,398 bytes,
+  MD5 01A34887D24BDED98769F44FCCC51282, 공개 .md5 파일은 없음)의 번들 56개를 dropins\cdt\plugins 로(소스·시험 번들 제외).
+  CDT UI 5.2.2 / core 5.2.1 소스를 research\src 에 풀어 기본값을 읽음.
+- 발견 (CDT 7.0.2 PreferenceConstants.initializeDefaultValues, SemanticHighlightings):
+  - 굵게: 키워드(c_keyword), 기본 자료형(c_type), #include 등 지시어(pp_directive), TODO(c_comment_task_tag),
+    asm_label/asm_directive, 시맨틱 methodDeclaration·functionDeclaration·templateParameter·externalSDK(모두 켜짐),
+    function·problem(꺼짐). IntelliJ 에는 굵은 글씨가 없음.
+  - 켜짐: staticField, field, methodDeclaration, staticMethod, functionDeclaration, templateParameter, class, typedef,
+    enumerator, externalSDK. 꺼짐: globalVariable, macroSubstitution, macroDefinition, function, method, 지역 변수, 매개변수,
+    enum, namespace, label, problem, overloadedOperator. CLion 은 전역 변수와 매크로에 색이 있음.
+  - externalSDK("External SDK calls") = 워크스페이스 밖 헤더에 선언된 함수(IFunction, 멤버 함수 포함: printf, STL 의
+    push_back 등) 호출, 기본 100,40,128 굵게. 이전 jar 는 색만 180,140,220 으로 바꿔서 굵은 연보라 = 필드색 #C77DBB 와 비슷.
+    우선순위가 3번째(매크로·problem 다음)라 SDK 클래스의 static 멤버 함수 호출 색도 가림. CLion 에는 이런 구분이 없음.
+  - CEditorPreferencePage: matchingBracketsColor 170,170,170. DoxygenHelper: ...doctools.doxygen.multi/single 63,95,191,
+    recognizedTag 127,159,191 (문서 도구가 Doxygen 일 때만 쓰임, 기본 문서 도구는 없음 -> /** */ 도 일반 주석색).
+  - 소스 hover(c\hover\SourceViewerInformationControl): sourceHoverBackgroundColor.SystemDefault=true(기본)면 배경이
+    SWT.COLOR_INFO_BACKGROUND(밝은 노랑)이고 그 위에 C 구문 색을 칠함 -> IntelliJ 의 밝은 구문 색이 거의 안 읽힘.
+    DarkText 는 밝은 바탕의 글자는 건드리지 않음.
+- 수정: 적용 단계 6 (APPLIED_VERSION 6), CDT_STYLES 를 워크스페이스에 값이 없을 때만 씀(putUnset, JDT_STYLES 와 같은 방식).
+  - 굵게 끔: c_keyword, c_type, pp_directive, asm_directive, asm_label, c_comment_task_tag(기울임 켬), 시맨틱
+    methodDeclaration, functionDeclaration, function, templateParameter, externalSDK.
+  - externalSDK 끔, globalVariable·macroDefinition·macroSubstitution 켬. 색은 단계 3 표 그대로(전역 #C77DBB 기울임,
+    매크로 #B3AE60, externalSDK 는 다시 켤 때를 위해 180,140,220 유지).
+  - matchingBracketsColor 111,115,122(Java 와 같음), sourceHoverBackgroundColor 43,45,48 + .SystemDefault=false
+    (IntelliJ 팝업색 #2B2D30. 팝업 안의 INFO_FOREGROUND 검정 글자는 어두운 바탕이 되면 DarkText 가 밝힘).
+  - Doxygen 색 #5F826B 기울임 / 태그 #67A37C. 문서 도구 자체는 고르지 않음(Doxygen 은 /** Enter 때 주석 틀을 넣는 편집
+    동작도 켜므로).
+  - Palette 에 DOC, DOC_TAG, MATCHING_BRACKET. eclip-dark.epf 에 같은 키 24개(표와 대조해 불일치 0).
+- 시험 도구: testproj\cpp\IntelliJColors.cpp(+ config.h), testproj\cpp-sdk\sdk_io.h(시험 때 xsql-test\sdk 로 복사해 모든
+  프로젝트 밖에 둠: SDK 헤더 흉내). run-editor-test.ps1 -Project -ProjectFrom testproj\cpp -ExtraVm "-Declip.cproject=<proj>".
+  OpenFileStartup: cproject 의 C++ 파일은 cnature+ccnature, -Declip.cdthover=<초>(CDT hover 컨트롤을 hover 관리자 없이
+  직접 띄움: 시험 창이 활성 창이 아니면 F2/마우스 hover 는 바로 닫힘), -Declip.cdthoverlog=<파일>.
+- 결과 (최종 jar 81,698 bytes, SHA-1 356879E47BF6A455DF982514CF431EF542B279B0, 클래스 42개 major 49):
+  - 편집기(최대화, 1800x800 영역, 정확히 같은 색 픽셀, research\shot-cpp-*.png) 이전 jar(v5) -> 새 jar:
+    키워드·자료형 1162 -> 989(굵기 빠짐), 함수·메서드 선언 153 -> 117(굵기 빠짐), TODO 24 -> 20(기울임),
+    지시어·매크로 278 -> 462, 필드·전역 435 -> 579(전역 변수 g_total 기울인 보라), 기본 글자 1380 -> 1022.
+    static 호출 20, 템플릿 인자 64, 문자열 224, 숫자 47, 주석 772 는 같음. 검정 0, 이전 SDK 보라 0.
+  - 매크로 이름: #define 줄의 MAX_ITEMS 61 px, SQUARE 46 px, 코드 안의 사용처도 같은 수가 모두 #B3AE60 (이전 jar 0 px).
+  - 새 워크스페이스 = v5 워크스페이스 업그레이드(cpp-upgrade, cpp-final-up): 색별 픽셀 수 완전히 같음, appliedVersion=6,
+    CDT_STYLES 키 모두 기록.
+  - hover 팝업(-Declip.cdthover, research\popup-cpp-hover*.png; run-editor-test 의 스크린샷은 주 창만 PrintWindow 하므로
+    팝업 창은 따로 PrintWindow): 이전 jar 는 밝은 노랑 바탕에 기본 글자 #BCBEC4 라 코드가 거의 안 보임. 새 jar 는 바탕
+    43,45,48, 기본 글자·괄호 188,190,196, 키워드 굵기 없음, TODO 기울임. 아래 "Press 'F2' for focus" 는 CDT 가 정한
+    105,105,105(2.5:1, 힌트 글자라 그대로 둠).
+  - workspace .log 에 eclip 0건, 쉬는 CPU 5초 0~16 ms.
+  - 시험 못 한 것: External SDK 호출의 화면(이 시험 환경은 툴체인·인덱스 설정이 없어 프로젝트 밖 헤더의 함수가
+    인덱스 바인딩으로 잡히지 않음 -> 이전 jar 에서도 연보라 0 px, 설정값 enabled=false 만 확인), 실제 사용 설치본,
+    Windows 10, 64bit Eclipse.
+
+
+## Javadoc·함수 호버 팝업 배경색 다크 처리 (2026-11-26)
+
+### 문제
+함수 이름에 마우스를 올리면 뜨는 호버 팝업(Javadoc, CDT 소스 뷰 등)이
+노란색(크림색) 배경에 흰 계열 글자로 나타나 가독성이 나쁨.
+
+### 원인
+Eclipse의 모든 호버 팝업 HTML은 `org.eclipse.jface.internal.text.html.HTMLPrinter`가 생성한다.
+이 클래스는 배경색(`BG_COLOR_RGB`)과 글자색(`FG_COLOR_RGB`)의 기본값을
+`SWT.COLOR_INFO_BACKGROUND`(시스템 툴팁 배경, Windows = 노란색/크림색)와
+`SWT.COLOR_INFO_FOREGROUND`(검정)에서 읽어온다.
+`JavadocHover.getStyleSheet()`가 `insertPageProlog(buffer, 0, styleSheet)` 를 호출할 때
+fg/bg를 null로 전달하므로 이 기본값이 그대로 사용됨.
+
+JDT에는 hover 배경색을 지정하는 preference 키가 없어서 `plugin.xml`이나
+워크스페이스 preference로는 수정 불가. CDT의 `sourceHoverBackgroundColor`는
+CDT 자체 hover에만 적용되고, Javadoc hover는 별개 경로를 사용.
+
+### 수정 (`DarkThemeStartup.patchHtmlPrinter`)
+`installSkinning` 완료 후 `patchHtmlPrinter(display, Palette.PANEL, Palette.TEXT)` 를 한 번 호출.
+리플렉션으로 `HTMLPrinter.BG_COLOR_RGB` = `Palette.PANEL` (#2B2D30),
+`HTMLPrinter.FG_COLOR_RGB` = `Palette.TEXT` (#DFE1E5) 로 교체.
+
+추가로 `HTMLPrinter`는 `SWT.Settings` 이벤트(Windows 디스플레이 설정 변경 시)에서
+`cacheColors()`를 호출해 시스템 색으로 덮어쓰는 리스너를 갖고 있음.
+그 리스너 뒤에 우리 `SWT.Settings` 리스너를 추가해 다시 덮어씀(등록 순서 보장).
+
+```
+결과:
+  호버 팝업 배경: 노란색 -> #2B2D30 (패널 색)
+  호버 팝업 글자: 검정 -> #DFE1E5 (패널 텍스트)
+```
+
+적용 범위: Javadoc hover, CDT hover, WTP XML hover 등
+`HTMLPrinter.insertPageProlog`를 경유하는 모든 팝업.
+실패 시 (클래스 없음, 필드명 변경 등) `try/catch`로 조용히 무시.
+
+### 변경 파일
+- `plugin/src/eclip/darktheme/DarkThemeStartup.java`: `patchHtmlPrinter()` 추가
+- `dist/eclip.darktheme_1.0.0.jar`: 82,728 bytes (이전 81,698 bytes)
+
+
+## Ctrl+휠 세로 빠른 스크롤 + 탐색기 가로 스크롤 추가 (2026-11-26)
+
+### 변경 내용
+`eclip.hscroll` 플러그인 (`ShiftWheelScroller`, `TreeScroll`) 기능 추가.
+
+| 조합 | 이전 | 이후 |
+|---|---|---|
+| Shift+휠 | 에디터 가로 스크롤만 | 에디터 + 모든 Tree(Navigator·nexcore 등) 가로 스크롤 |
+| Ctrl+휠 | 없음(Eclipse 기본) | 에디터 + 모든 Tree 세로 빠른 스크롤 |
+
+**Ctrl+휠 이동량**
+- 에디터: Windows 기본(3줄) + `FAST_EXTRA_TEXT(12)` = 15줄/notch
+- 탐색기(Tree): Windows 기본(3행) + `FAST_EXTRA_TREE(37)` = 40행/notch
+
+**Tree 세로 스크롤 구현**
+기존 `TreeScroll.scrollTo()`(가로, `WM_HSCROLL`)와 같은 방식으로
+`TreeScroll.scrollVTo()`(세로, `WM_VSCROLL SB_THUMBPOSITION`) 추가.
+`bar.setSelection()` + `notifyListeners(SWT.Selection)` 만으로는 SWT Tree가
+실제 행을 다시 그리지 않는 문제를 `SendMessage(WM_VSCROLL)` 로 해결.
+
+**트리 Shift+휠 가로 스크롤**
+`scrollH(Tree, Event)` 추가. Shift+휠업이 트리 행을 선택하는 Windows 버그를
+막기 위해 가로 스크롤바 유무와 무관하게 `doit=false`.
+
+### 변경 파일
+- `plugin-hscroll/src/eclip/hscroll/ShiftWheelScroller.java`
+- `plugin-hscroll/src/eclip/hscroll/TreeScroll.java`
+- `dist/eclip.hscroll_1.0.0.jar`: 5,086 bytes
+- `dist/README-가로스크롤.md`, `README.md`: 기능 설명 갱신
+
+## 함수 설명 팝업 가독성 (2026-11-27, 다크 테마 jar 갱신)
+- 증상(사용자): 함수 설명이 흰 바탕에 밝은 글씨로 나와 읽기 어려움.
+- 원인: 편집기 팝업(hover)은 주 창이 아닌 별도 Shell 이라 플러그인이 칠하지 않음. CDT 소스 팝업(함수 위 설명 주석 + 선언,
+  CSourceHover -> SourceViewerInformationControl)은 sourceHoverBackgroundColor 가 System Default 면 Windows 툴팁 색(255,255,225)
+  위에 테마의 밝은 구문 색을 칠함(v5 jar, 또는 설정이 사용자/Color Theme 플러그인 값으로 남은 경우). 매크로 전개 팝업
+  (CMacroExpansionControl)은 코드 바탕은 설정을 따르지만 제목 "Macro Expansion"·상태줄은 늘 시스템 툴팁 색.
+- 수정: DarkPopups (-Declip.darkpopups=off 로 끔). SWT.Skin 으로 주 창에 딸린 팝업(TOOL/ON_TOP Shell)의 StyledText 를 지켜보다가
+  그리기 직전에 (가) 바탕이 밝고(휘도 > 0.5) 글자색이나 색 범위 중 3:1 미만이 있으면, (나) 글 영역은 어두운데 팝업 창이나 옆 라벨이
+  밝으면, 팝업 전체(창, 패널, 제목·상태 라벨, 글 영역)를 #2B2D30, 글자 밝게(상태 글자는 #868A91). 밝은 바탕에서 읽히는 팝업은 그대로.
+- 시험 도구: OpenFileStartup -Declip.realhover=<글>|<글>(^ 로 위치), 편집기의 실제 hover(BestMatchHover)를 골라 정보와 그 팝업
+  컨트롤을 띄움(hover 관리자 없이, 창이 비활성이어도 유지). 시험 파일 testproj\cpp-hover\Describe.cpp(설명 주석 있는 함수, static
+  멤버, 함수형 매크로, SDK 함수).
+- 결과 (jar 87265 bytes, SHA-1 2670AD16371472DF9A28CBAD3DF2AC290C1EFD65): 함수 add(설명 주석 포함), Counter::create, CLAMP 매크로 팝업 모두 바탕 #2B2D30.
+  소스 팝업 설정을 System Default(밝은 노랑)로 되돌린 워크스페이스에서도 같음. 이전 jar: 매크로 팝업 제목·상태줄 노랑.
+  workspace .log eclip 0건. 남은 것: 상태줄 위 1px 구분선은 Windows 가 그려 밝게 남음. 시험 못 한 것: 실제 사용 설치본.
+
+## IntelliJ 테마와 어긋난 부분 맞춤 (2026-11-30, 다크 테마 jar 갱신)
+- 대조: IntelliJ Dark.ectheme 값과 plugin.xml / epf / Palette. 구문 색·편집기·강조 띠는 일치. 다른 곳 5가지를 맞춤.
+  1. 편집기·뷰 탭: 활성 탭 30,31,34(편집기 바탕), 비활성·포커스 없는 탭 43,45,48(패널), 그라데이션 없음.
+  2. 트리·표 선택 줄: DarkSelection (-Declip.darkselection=off). EraseItem 에서 선택 칸을 #2E436E(포커스) / #393B40(포커스 없음)로
+     칠하고 SELECTED·BACKGROUND·HOT 비트를 지움. 이미 owner-draw 인 트리·표(Package/Project Explorer, Outline 등)만,
+     네이티브 트리는 EraseItem 을 붙이면 SWT 가 항목을 직접 그려 아이콘·글자가 움직이므로 그대로(나중에 owner-draw 가 되면 Paint 에서 확인).
+     팝업의 표(content assist 목록)는 항상 적용.
+  3. 경계선·제목 줄: Palette.SEPARATOR / SURFACE_RAISED = #1E1F22 (ectheme border / surfaceRaised). 폼 머리 그라데이션 시작,
+     키라인, 섹션 제목 줄과 테두리, 표 격자선(GRID).
+  4. 비교 색: OUTGOING 107,155,250(강조 파랑), INCOMING 106,171,115(문자열 초록), CONFLICTING 247,84,100(오류 빨강).
+  5. 편집기 선택 글자색: 적용 단계 7, AbstractTextEditor.Color.SelectionForeground=188,190,196 + SystemDefault=false (값 없을 때만).
+- 결과 (jar 90337 bytes, SHA-1 8651CF2787C5241CF2BDBFE8BAAC0233237B2E70, 시험 cdt-test, Java 프로젝트 ui-before/after, 비교 cmp-before/after):
+  - 탭: 이전 그라데이션 48,50,54 -> 43,45,48 평면. 시험 창이 비활성이라 "포커스 있는 활성 탭"(30,31,34)은 화면으로 확인 못 함.
+  - 선택 줄: Package Explorer·Outline 의 선택 줄이 #393B40 띠로 보임(이전 56,57,59 의 옅은 네이티브 사각형).
+  - 비교: 바뀐 줄 선·바뀐 단어 배경이 파랑 계열. 선택 글자색 설정 두 키 기록 확인. appliedVersion=7. .log eclip 0건, 쉬는 CPU 0 ms.
+  - 시험 못 한 것: 포커스 있는 선택 줄·활성 탭 색(창 비활성), 폼 편집기의 새 제목 줄 톤, 네이티브 트리(Navigator)는 의도적으로 제외.
