@@ -1,0 +1,14 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Eclip Indent Guides
+Bundle-SymbolicName: eclip.indentguides;singleton:=true
+Bundle-Version: 1.0.0
+Bundle-Vendor: eclip
+Bundle-RequiredExecutionEnvironment: J2SE-1.5
+Require-Bundle: org.eclipse.ui,
+ org.eclipse.ui.workbench,
+ org.eclipse.ui.workbench.texteditor,
+ org.eclipse.jface.text,
+ org.eclipse.text,
+ org.eclipse.swt
+Bundle-ActivationPolicy: lazy
