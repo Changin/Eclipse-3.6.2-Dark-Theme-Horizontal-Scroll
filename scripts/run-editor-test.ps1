@@ -35,7 +35,7 @@ param([string]$Tag = "xsql-before",
     [string]$Ecl = "$(Split-Path -Parent $PSScriptRoot)\xsql-test\eclipse",
     [string]$File = "$(Split-Path -Parent $PSScriptRoot)\testproj\sample.xsql",
     [string]$EditorId = "", [switch]$Project, [string]$ReuseWorkspaceOf = "", [string]$Reveal = "",
-    [string]$Jar = "$(Split-Path -Parent $PSScriptRoot)\dist\eclip.darktheme_1.0.0.jar",
+    [string]$Jar = "$(Split-Path -Parent $PSScriptRoot)\dist\eclip.intellijtheme_1.0.0.jar",
     [string]$ShowViews = "", [string]$ExtraVm = "", [string]$ProjectFrom = "",
     [string]$Perspective = "", [string]$SelectIn = "", [switch]$DumpColors, [switch]$Maximize,
     [int]$WaitSeconds = 75, [string]$AddFile = "", [switch]$DumpToolbars,
@@ -77,13 +77,15 @@ Copy-Item "$root\plugin-verify\plugin.xml" "$vb\plugin.xml" -Force
 & "$jdk\bin\jar.exe" cfm "$Ecl\dropins\eclip.ssverify_1.0.0.jar" "$root\plugin-verify\META-INF\MANIFEST.MF" -C $vb . *>> $log
 "verify jar exit=$LASTEXITCODE" | Add-Content $log
 
-# 3) Dark theme jar under test (or none for a stock baseline).
+# 3) Dark theme jar under test (or none for a stock baseline). The old file name of the same
+#    plugin (eclip.darktheme_1.0.0.jar) is removed so that only one copy is installed.
+Remove-Item "$Ecl\dropins\eclip.darktheme_1.0.0.jar" -Force -ErrorAction SilentlyContinue
 if ($Jar -eq "none") {
-    Remove-Item "$Ecl\dropins\eclip.darktheme_1.0.0.jar" -Force -ErrorAction SilentlyContinue
+    Remove-Item "$Ecl\dropins\eclip.intellijtheme_1.0.0.jar" -Force -ErrorAction SilentlyContinue
     "darktheme jar: none" | Add-Content $log
 } else {
-    Copy-Item $Jar "$Ecl\dropins\eclip.darktheme_1.0.0.jar" -Force
-    "darktheme jar deployed from $Jar ($((Get-Item "$Ecl\dropins\eclip.darktheme_1.0.0.jar").Length) bytes)" | Add-Content $log
+    Copy-Item $Jar "$Ecl\dropins\eclip.intellijtheme_1.0.0.jar" -Force
+    "darktheme jar deployed from $Jar ($((Get-Item "$Ecl\dropins\eclip.intellijtheme_1.0.0.jar").Length) bytes)" | Add-Content $log
 }
 # 3b) Shift+wheel horizontal scroll jar under test (separate plugin; none by default).
 if ($HScroll -eq "none") {

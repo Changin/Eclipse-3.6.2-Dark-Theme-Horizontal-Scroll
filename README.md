@@ -47,7 +47,8 @@ Eclipse가 어떤 자바(5 ~ 21)로 돌아도 로드됩니다.
 
 1. Eclipse를 종료합니다.
 2. [`dist/`](dist) 의 jar를 `<Eclipse 설치 폴더>\dropins\` 에 복사합니다.
-   - 다크 테마: `eclip.darktheme_1.0.0.jar`
+   - 다크 테마: `eclip.intellijtheme_1.0.0.jar`
+     (예전 이름 `eclip.darktheme_1.0.0.jar` 가 dropins에 있으면 지웁니다. 같은 플러그인입니다)
    - 가로 스크롤: `eclip.hscroll_1.0.0.jar`
 3. 처음 한 번은 `eclipse.exe -clean` 으로 실행합니다.
 
@@ -98,7 +99,7 @@ NOTES.md          작업 노트: 조사 내용, 설계, 시험 방법과 결과
 - ECJ: `scripts\get-ecj.ps1` 이 Maven Central에서 `tools\ecj-3.33.0.jar` 를 받습니다(SHA-1 확인)
 
 ```powershell
-# 다크 테마 -> dist\eclip.darktheme_1.0.0.jar
+# 다크 테마 -> dist\eclip.intellijtheme_1.0.0.jar
 powershell -ExecutionPolicy Bypass -File scripts\build-plugin.ps1 `
   -EclipseHome "D:\eclipse-SDK-3.6.2-win32\eclipse" -Jdk "D:\jdk-21"
 
@@ -191,7 +192,7 @@ preferences once. Colours you change afterwards are kept.
 
 1. Close Eclipse.
 2. Copy the jar(s) from [`dist/`](dist) into `<Eclipse folder>\dropins\`:
-   `eclip.darktheme_1.0.0.jar` (dark theme) and/or `eclip.hscroll_1.0.0.jar` (horizontal scroll).
+   `eclip.intellijtheme_1.0.0.jar` (dark theme) and/or `eclip.hscroll_1.0.0.jar` (horizontal scroll).
 3. Start Eclipse once with `eclipse.exe -clean`.
 
 `dist\install-dark-theme.ps1 -EclipseHome "D:\eclipse"` copies the dark theme jar for you.
@@ -250,7 +251,7 @@ You need an Eclipse 3.6.2 SDK 32-bit install (for the compile classpath), a JDK 
 Maven Central into `tools\` and verifies by SHA-1.
 
 ```powershell
-# dark theme -> dist\eclip.darktheme_1.0.0.jar
+# dark theme -> dist\eclip.intellijtheme_1.0.0.jar
 powershell -ExecutionPolicy Bypass -File scripts\build-plugin.ps1 `
   -EclipseHome "D:\eclipse-SDK-3.6.2-win32\eclipse" -Jdk "D:\jdk-21"
 

@@ -2,7 +2,7 @@
 
 Eclipse 3.6.2의 편집기와 탐색기(Package Explorer, Project Explorer, Navigator,
 nexcore 탐색기 같은 트리 화면)에서 마우스 휠 스크롤을 확장하는 플러그인입니다.
-다크 테마(`eclip.darktheme_1.0.0.jar`)와는 별개의 jar라서 따로 설치하고 따로 지울 수 있습니다.
+다크 테마(`eclip.intellijtheme_1.0.0.jar`)와는 별개의 jar라서 따로 설치하고 따로 지울 수 있습니다.
 
 | 조합 | 동작 |
 |---|---|

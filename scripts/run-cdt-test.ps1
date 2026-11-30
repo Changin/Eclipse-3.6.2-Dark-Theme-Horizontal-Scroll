@@ -1,10 +1,10 @@
 # Launch the CDT TEST copy of Eclipse, auto-open sample.c via the test-only opener plugin,
 # and screenshot to research\shot-c-<Tag>.png. Writes research\cdt-run-<Tag>.txt.
-#   -Jar <path>             dark theme jar to deploy (default: dist\eclip.darktheme_1.0.0.jar)
+#   -Jar <path>             dark theme jar to deploy (default: dist\eclip.intellijtheme_1.0.0.jar)
 #   -ReuseWorkspaceOf <tag> reuse an earlier run's workspace (plugin upgrade path)
 #   -Reveal <text>          maximize the editor and scroll to the first occurrence of <text>
 param([string]$Tag = "before", [string]$ReuseWorkspaceOf = "", [string]$Reveal = "",
-    [string]$Jar = "$(Split-Path -Parent $PSScriptRoot)\dist\eclip.darktheme_1.0.0.jar",
+    [string]$Jar = "$(Split-Path -Parent $PSScriptRoot)\dist\eclip.intellijtheme_1.0.0.jar",
     [switch]$CProject)
 $root = Split-Path -Parent $PSScriptRoot
 $ecl = "$root\cdt-test\eclipse"
@@ -38,9 +38,10 @@ Copy-Item "$root\plugin-verify\plugin.xml" "$vb\plugin.xml" -Force
 & "$jdk\bin\jar.exe" cfm "$ecl\dropins\eclip.ssverify_1.0.0.jar" "$root\plugin-verify\META-INF\MANIFEST.MF" -C $vb . *>> $log
 "verify jar exit=$LASTEXITCODE" | Add-Content $log
 
-# 3) Deploy the dark theme jar under test.
-Copy-Item $Jar "$ecl\dropins\eclip.darktheme_1.0.0.jar" -Force
-"darktheme jar deployed from $Jar ($((Get-Item "$ecl\dropins\eclip.darktheme_1.0.0.jar").Length) bytes)" | Add-Content $log
+# 3) Deploy the dark theme jar under test (old file name of the same plugin removed first).
+Remove-Item "$ecl\dropins\eclip.darktheme_1.0.0.jar" -Force -ErrorAction SilentlyContinue
+Copy-Item $Jar "$ecl\dropins\eclip.intellijtheme_1.0.0.jar" -Force
+"darktheme jar deployed from $Jar ($((Get-Item "$ecl\dropins\eclip.intellijtheme_1.0.0.jar").Length) bytes)" | Add-Content $log
 "dropins: $((Get-ChildItem "$ecl\dropins" -Name) -join ', ')" | Add-Content $log
 
 # 4) Workspace

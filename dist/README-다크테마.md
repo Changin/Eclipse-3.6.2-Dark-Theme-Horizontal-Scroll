@@ -15,7 +15,7 @@ SQL처럼 글자색을 칠하는 글 영역, 툴바 버튼 글자)도 밝게 바
 (자세한 표는 아래 "3-0. 색").
 
 구성 파일
-- `eclip.darktheme_1.0.0.jar` : 다크 테마 플러그인 (이게 핵심)
+- `eclip.intellijtheme_1.0.0.jar` : 다크 테마 플러그인 (이게 핵심)
 - `eclip-dark.epf` : 플러그인을 못 쓸 때 쓰는 "에디터 + C·XML 구문 + 비교 화면 변경 색" 다크 설정(선택)
 - `install-dark-theme.ps1` : 지정한 Eclipse에 플러그인을 넣어 주는 설치 스크립트
 - (별도 플러그인) `eclip.hscroll_1.0.0.jar` : 편집기에서 Shift + 휠로 가로 스크롤. 다크 테마와 무관하게
@@ -26,7 +26,7 @@ SQL처럼 글자색을 칠하는 글 영역, 툴바 버튼 글자)도 밝게 바
 ## 1. 이 PC(현재 설치본)에서
 
 이미 적용과 설정이 끝나 있습니다.
-- 플러그인: `eclipse\dropins\eclip.darktheme_1.0.0.jar`
+- 플러그인: `eclipse\dropins\eclip.intellijtheme_1.0.0.jar`
 - 이 PC에는 자바가 없어서 OpenJDK 21.0.4(32bit)를 사용자 폴더의 `.jdks\jdk-21.0.4`
   에 설치하고, Eclipse가 그 자바로 뜨도록 `eclipse.ini`를 맞춰 두었습니다.
   (원본은 `eclipse.ini.eclip-backup` 으로 백업)
@@ -41,7 +41,9 @@ SQL처럼 글자색을 칠하는 글 영역, 툴바 버튼 글자)도 밝게 바
 
 방법 A) 수동
 1. Eclipse를 종료
-2. `eclip.darktheme_1.0.0.jar` 를 `<Eclipse설치폴더>\dropins\` 에 복사
+2. `eclip.intellijtheme_1.0.0.jar` 를 `<Eclipse설치폴더>\dropins\` 에 복사
+   - 예전 이름 `eclip.darktheme_1.0.0.jar` 가 dropins에 있으면 **지웁니다.** 이름만 바뀐 같은
+     플러그인이라 둘 다 있으면 어느 쪽이 쓰일지 알 수 없습니다. (설정은 그대로 이어집니다)
 3. 한 번은 `eclipse.exe -clean` 으로 실행
 
 방법 B) 스크립트
@@ -552,7 +554,7 @@ Monokai 같은 목록이 보이면, 그건 이 플러그인이 아니라 **Eclip
   2px 테두리 `-Declip.darkframes=off`, 날짜·달력·슬라이더·눈금 막대·누르는 버튼 `-Declip.darkcontrols=off`,
   폼 화면 `-Declip.darkforms=off`, 표·트리 칸의 배경색과 칸 안의 입력 컨트롤 `-Declip.darkcells=off`,
   검정 글씨 보정(상태 표시줄·그룹 상자 제목·글 영역·라벨·글자칸·콤보 상자·목록·툴바 글자) `-Declip.darktext=off`
-- 완전히 제거: `dropins\eclip.darktheme_1.0.0.jar` 삭제 후 `eclipse.exe -clean`
+- 완전히 제거: `dropins\eclip.intellijtheme_1.0.0.jar` 삭제 후 `eclipse.exe -clean`
 - 테마만 기본으로: Window > Preferences > General > Appearance > Theme 에서 다른 테마 선택
   (비교 화면의 변경 색도 함께 기본 색으로 돌아갑니다)
 - 에디터만 다시 흰색으로: General > Editors > Text Editors 에서 Background·Foreground 의

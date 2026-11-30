@@ -1,6 +1,6 @@
 # Build a plugin jar into dist\ using the JDK 21 (32-bit) and the standalone ECJ compiler
 # (so the output is Java 1.5 bytecode that loads on any JRE 5+). Falls back to javac
-# --release 8 if ECJ fails. Defaults build the dark theme (plugin\ -> eclip.darktheme_1.0.0.jar,
+# --release 8 if ECJ fails. Defaults build the dark theme (plugin\ -> eclip.intellijtheme_1.0.0.jar,
 # log research\build-log.txt); the Shift+wheel plugin is built with
 #   -PluginDir plugin-hscroll -JarName eclip.hscroll_1.0.0.jar -LogName build-hscroll-log.txt
 param(
@@ -8,7 +8,7 @@ param(
     [string]$Jdk = "$env:USERPROFILE\.jdks\jdk-21.0.4",
     [string]$Root = (Split-Path -Parent $PSScriptRoot),
     [string]$PluginDir = "plugin",
-    [string]$JarName = "eclip.darktheme_1.0.0.jar",
+    [string]$JarName = "eclip.intellijtheme_1.0.0.jar",
     [string]$LogName = "build-log.txt"
 )
 $log = Join-Path $Root "research\$LogName"
