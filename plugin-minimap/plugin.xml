@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <!-- Minimap: a scaled-down picture of the whole file of the active text editor. -->
+   <extension point="org.eclipse.ui.views">
+      <category id="eclip.views" name="Eclip"/>
+      <view id="eclip.minimap.view" name="Minimap" category="eclip.views"
+            class="eclip.minimap.MinimapView"/>
+   </extension>
+   <!-- right of the editors in new (or reset) C/C++, Java and Resource perspectives -->
+   <extension point="org.eclipse.ui.perspectiveExtensions">
+      <perspectiveExtension targetID="org.eclipse.cdt.ui.CPerspective">
+         <view id="eclip.minimap.view" relative="org.eclipse.ui.editorss" relationship="right" ratio="0.86" visible="true"/>
+      </perspectiveExtension>
+      <perspectiveExtension targetID="org.eclipse.jdt.ui.JavaPerspective">
+         <view id="eclip.minimap.view" relative="org.eclipse.ui.editorss" relationship="right" ratio="0.86" visible="true"/>
+      </perspectiveExtension>
+      <perspectiveExtension targetID="org.eclipse.ui.resourcePerspective">
+         <view id="eclip.minimap.view" relative="org.eclipse.ui.editorss" relationship="right" ratio="0.86" visible="true"/>
+      </perspectiveExtension>
+   </extension>
+</plugin>
