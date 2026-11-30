@@ -1,0 +1,17 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Eclip Recent Files
+Bundle-SymbolicName: eclip.recentfiles;singleton:=true
+Bundle-Version: 1.0.0
+Bundle-Vendor: eclip
+Bundle-RequiredExecutionEnvironment: J2SE-1.5
+Require-Bundle: org.eclipse.ui,
+ org.eclipse.ui.workbench,
+ org.eclipse.ui.ide,
+ org.eclipse.core.runtime,
+ org.eclipse.core.resources,
+ org.eclipse.core.filesystem,
+ org.eclipse.core.commands,
+ org.eclipse.jface,
+ org.eclipse.swt
+Bundle-ActivationPolicy: lazy
