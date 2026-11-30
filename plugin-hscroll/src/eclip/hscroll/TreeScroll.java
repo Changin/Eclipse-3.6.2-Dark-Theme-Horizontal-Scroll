@@ -8,16 +8,14 @@ import org.eclipse.swt.widgets.Scrollable;
 import org.eclipse.swt.widgets.Tree;
 
 /**
- * Windows only: scrolls a tree sideways to a given position the way its horizontal
- * scroll bar does. SWT has no public call for this, so the scroll box is moved and the
- * scroll bar's window then gets the WM_HSCROLL message (SB_THUMBPOSITION) that Windows
- * sends when the user drops the scroll box there.
+ * Windows only: scrolls a tree sideways or vertically by sending the same Win32 scroll
+ * messages that Windows itself sends when the user moves the scroll box.
  *
- * <p>Which window owns the scroll bar depends on how the tree is drawn. A tree that
+ * <p>Which window owns the scroll bars depends on how the tree is drawn. A tree that
  * Windows draws (Navigator) scrolls itself. A tree with columns, or one whose labels
  * the application draws (Package Explorer and Project Explorer, which show styled
  * labels), sits inside an extra window that SWT creates; that window owns the scroll
- * bar and SWT moves the tree inside it. SWT's {@code Scrollable.scrolledHandle()}
+ * bars and SWT moves the tree inside it. SWT's {@code Scrollable.scrolledHandle()}
  * names that window (it is the window SWT's own ScrollBar methods use); the method is
  * package private, so it is called by reflection. Either way the message goes through
  * SWT's own scroll handling, so the tree moves and the scroll bar's selection
@@ -41,6 +39,18 @@ final class TreeScroll {
 		// position from the scroll bar, a tree that Windows draws reads it from the message.
 		bar.setSelection(x);
 		OS.SendMessage(hwnd, OS.WM_HSCROLL, ((x & 0xFFFF) << 16) | OS.SB_THUMBPOSITION, 0);
+	}
+
+	/**
+	 * Scrolls {@code tree} vertically so that its vertical scroll bar {@code bar} is at
+	 * {@code y} (in scroll bar units, i.e. item index for a plain tree).
+	 * Sends WM_VSCROLL SB_THUMBPOSITION the same way Windows does when the user drops
+	 * the vertical scroll box, so the tree redraws its rows.
+	 */
+	static void scrollVTo(Tree tree, ScrollBar bar, int y) throws Exception {
+		int hwnd = scrolledHandle(tree);
+		bar.setSelection(y);
+		OS.SendMessage(hwnd, OS.WM_VSCROLL, ((y & 0xFFFF) << 16) | OS.SB_THUMBPOSITION, 0);
 	}
 
 	private static int scrolledHandle(Tree tree) throws Exception {
