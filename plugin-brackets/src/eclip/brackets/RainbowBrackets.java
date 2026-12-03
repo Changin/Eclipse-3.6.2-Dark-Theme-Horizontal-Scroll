@@ -28,7 +28,9 @@ import org.eclipse.swt.graphics.Color;
 final class RainbowBrackets implements ITextPresentationListener, ITextInputListener, IDocumentListener {
 
 	private final ITextViewer viewer;
-	private final Color[] colors;
+	/** Colours by depth for a dark and for a light editor background. */
+	private final Color[] dark;
+	private final Color[] light;
 	private IDocument document;
 
 	/** Bracket offsets in the document and their depth (0 = outermost), valid unless dirty. */
@@ -40,9 +42,14 @@ final class RainbowBrackets implements ITextPresentationListener, ITextInputList
 	private boolean nestingChanges;
 	private int applies;
 
-	RainbowBrackets(ITextViewer viewer, Color[] colors) {
+	/**
+	 * The colours are chosen each time from the editor's background at that time: a theme may
+	 * set the background after the editor opened.
+	 */
+	RainbowBrackets(ITextViewer viewer, Color[] dark, Color[] light) {
 		this.viewer = viewer;
-		this.colors = colors;
+		this.dark = dark;
+		this.light = light;
 		((ITextViewerExtension4) viewer).addTextPresentationListener(this);
 		viewer.addTextInputListener(this);
 		setDocument(viewer.getDocument());
@@ -74,6 +81,7 @@ final class RainbowBrackets implements ITextPresentationListener, ITextInputList
 				return;
 			}
 			update();
+			Color[] colors = colors();
 			IRegion extent = presentation.getExtent();
 			int start = extent.getOffset();
 			int end = start + extent.getLength();
@@ -136,6 +144,7 @@ final class RainbowBrackets implements ITextPresentationListener, ITextInputList
 				return;
 			}
 			update();
+			Color[] colors = colors();
 			int chars = text.getCharCount();
 			for (int i = firstAtOrAfter(from); i < count; i++) {
 				int w = offsets[i];
@@ -159,6 +168,17 @@ final class RainbowBrackets implements ITextPresentationListener, ITextInputList
 		} catch (Throwable t) {
 			// the next repair of those lines colours them
 		}
+	}
+
+	private Color[] colors() {
+		StyledText text = viewer.getTextWidget();
+		if (text == null || text.isDisposed()) {
+			return dark;
+		}
+		org.eclipse.swt.graphics.RGB c = text.getBackground().getRGB();
+		int max = Math.max(c.red, Math.max(c.green, c.blue));
+		int min = Math.min(c.red, Math.min(c.green, c.blue));
+		return (max + min) / 510f < 0.5f ? dark : light;
 	}
 
 	/* ---------------------------------------------------------------- scanning */
