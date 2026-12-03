@@ -57,7 +57,7 @@ Java 5 바이트코드로 빌드해서 Eclipse가 어떤 자바(5 ~ 21)로 돌�
 
 ![편집기 플러그인](dist/screenshots/editor-plugins.png)
 
-- **eclip.brackets (괄호 색):** `( ) [ ] { }`를 중첩 깊이마다 호박색 → 청보라 → 회청록 순으로 칠합니다(C, C++, Java 파일).
+- **eclip.brackets (괄호 색):** `( ) [ ] { }`를 중첩 깊이마다 호박색 → 청보라 → 산호색 순으로 칠합니다(C, C++, Java 파일).
   주석·문자열 안의 괄호는 세지 않습니다. 구문 색과 밝기를 맞추고 어느 구문 색과도 헷갈리지 않는 색으로 골랐습니다.
 - **eclip.indentguides (들여쓰기 안내선):** 들여쓰기 칸에 탭 폭마다 옅은 세로선을 그립니다(모든 텍스트 편집기).
   빈 줄은 위아래 줄 중 작은 들여쓰기를 따라 선이 이어지고, 커서가 있는 블록의 선은 한 단계 밝게 그립니다.
@@ -263,7 +263,7 @@ preferences once. Colours you change afterwards are kept.
 
 ![Editor plugins](dist/screenshots/editor-plugins.png)
 
-- **eclip.brackets:** colours `( ) [ ] { }` by nesting depth (amber → blue-violet → grey-teal) in C, C++ and Java files.
+- **eclip.brackets:** colours `( ) [ ] { }` by nesting depth (amber → blue-violet → coral) in C, C++ and Java files.
   Brackets in comments and strings are skipped. The colours match the brightness of the syntax colours and
   are chosen not to be mistaken for any of them.
 - **eclip.indentguides:** a faint vertical line per indent level (tab width) in every text editor.
