@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <!-- C and C++ editors: struct members after . and -> in the field colour, ALL_CAPS names in the
+        macro colour, read from the code alone (no headers or index needed). -->
+   <extension point="org.eclipse.ui.startup">
+      <startup class="eclip.members.MembersStartup"/>
+   </extension>
+</plugin>
