@@ -920,3 +920,31 @@ CDT 자체 hover에만 적용되고, Javadoc hover는 별개 경로를 사용.
   - 선택 줄: Package Explorer·Outline 의 선택 줄이 #393B40 띠로 보임(이전 56,57,59 의 옅은 네이티브 사각형).
   - 비교: 바뀐 줄 선·바뀐 단어 배경이 파랑 계열. 선택 글자색 설정 두 키 기록 확인. appliedVersion=7. .log eclip 0건, 쉬는 CPU 0 ms.
   - 시험 못 한 것: 포커스 있는 선택 줄·활성 탭 색(창 비활성), 폼 편집기의 새 제목 줄 톤, 네이티브 트리(Navigator)는 의도적으로 제외.
+
+## 괄호 색 톤, 커서 블록 안내선, 헤더 없는 멤버·매크로 색 (2026-12-03, 편집기 플러그인)
+- 배경: 회사 구조상 로컬에 헤더가 없는 경우가 대부분 -> CDT 인덱서가 구조체를 못 풀어 필드(#C77DBB)·매크로(#B3AE60) 시맨틱 색이
+  안 나옴. 헤더를 로컬에 두는 방법은 불가.
+- 괄호 색 (eclip.brackets): VS Code 색 #FFD700/#DA70D6/#179FFF 는 #1E1F22 대비 최대 12:1(키워드 6:1)이고 #DA70D6 은 필드 분홍
+  #C77DBB 와 CIEDE2000 6.6(색상각 8° 차이). 대비 5.5~8:1, 채도 있는 후보 중 구문 색 13개 모두와 ΔE >= 14, 서로 >= 27 인 세 색으로:
+  #E4A43C(호박, 최근접 매크로 16.9) / #B49CFC(청보라, 필드 16.1) / #94B2AC(회청록, 숫자 14.1). 밝은 편집기 색은 그대로.
+- 커서 블록 안내선 (eclip.indentguides): 커서 줄의 가장 안쪽 안내선(블록을 여는 줄이면 다음 줄 블록, 혼자 있는 "{" 는 건너뜀)을
+  위아래로 그 칸보다 깊은 줄까지 #4E5157(밝은 편집기 #AAAAAA). CaretListener + Modify(비동기)로 다시 계산, 바뀐 범위만 redraw.
+- 경쟁 상태 수정 (brackets, indentguides): 밝기 판단을 편집기 설치 때 한 번 -> 그릴 때마다. 이전 jar 시험에서 다크 테마가 배경을
+  바꾸기 전에 설치되면 밝은 편집기용 #DCDCDC 안내선이 어두운 바탕에 그려지는 것을 봄(같은 jar 로 다음 실행에서는 #393B40, 순서에 따라 다름).
+- 새 플러그인 eclip.members (plugin-members): C/C++ 편집기의 text presentation 에 색을 합침(괄호 색과 같은 방식, 글꼴 모양 유지).
+  - 문서 전체를 훑어 이름 목록을 만들고(편집 때 다시), 주석·문자열·문자·숫자(1.5e-3, .25, 0x1p+3)·#include/#pragma/#error 등 줄은 건너뜀.
+  - `.`/`->` 바로 뒤 이름(앞이 `..` 가 아니고 뒤가 `(` 가 아님) = 필드 색. 대문자·숫자·밑줄 2글자 이상 = 매크로 색, 단 편집기가
+    기본 글자색(위젯 전경색) 또는 색 없음으로 둔 곳만(CDT 가 아는 enum 값 등은 그대로).
+  - 대문자 타입 제외: 뒤에 이름이 오면(`ORDER_REQ req`), 또는 `; { } ( ,`·static/const 등 뒤에서 `*` 다음 이름이나 `)` 가 오면
+    (`(ORDER_REQ *req`, `(SESSION *)p`). #define/#undef/#ifdef/#ifndef 바로 뒤 이름은 항상 매크로. FILE·DWORD 등 고정 목록.
+  - 색은 CDT 설정 semanticHighlighting.field.color / macroSubstitution.color, 없으면 어두운 #C77DBB·#B3AE60, 밝은 0,0,192·128,96,0.
+  - 끄기 -Declip.members=off, 매크로만 -Declip.members.macros=off. 디버그 -Declip.members.debug=<파일>.
+- 시험 (cdt-test, testproj\cpp-noheader\members.c: 없는 헤더 2개를 include, run-editor-test.ps1 -Project -ProjectFrom ... 
+  -ExtraVm -Declip.cproject=<proj> -Reveal log_write, 이전 jar(HEAD) / 새 jar 두 번, 시험 뒤 dropins 의 편집기 jar 는 다시 뺌):
+  - 이름 35개 = 필드 23 + 매크로 12, 대문자 타입 7개 제외(디버그 로그). 주석 속 p->x, 문자열 속 a.b->c 는 색 없음. p->func( 는 기본색.
+  - 화면 픽셀: 커서 블록(log_write~continue) 안내선 #4E5157, 다른 안내선 #393B40. 괄호 새 색 확인. 스크린샷 dist\screenshots\member-colors.png.
+  - .log: org.eclipse.cdt.scripting 시작 오류 1건은 이전 jar 실행에도 똑같이 있음(시험 복사본 문제), eclip 관련 0건.
+  - jar: brackets 11706 bytes SHA-1 D20F9FC9879766F55A940BA88C2459FAFC1F4145, indentguides 9724 bytes
+    C5450DB97FEA8EA1EB5AF169620B98B4DB198AE7, members 14820 bytes AC5E4DA62FFE75738A80530958891BAA23EBD700.
+  - 한계: sizeof(ORDER_ITEM) 처럼 괄호 속 대문자 타입은 매크로 색, (MAX * n) 의 MAX 는 타입으로 보고 색 없음, this-> 없는 멤버는 색 없음.
+  - 시험 못 한 것: 글자 입력 중 갱신(파일을 연 화면만 확인), 실제 사용 설치본, 회사 실제 코드.

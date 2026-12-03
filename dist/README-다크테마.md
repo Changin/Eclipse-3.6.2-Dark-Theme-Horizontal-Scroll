@@ -20,8 +20,9 @@ SQL처럼 글자색을 칠하는 글 영역, 툴바 버튼 글자)도 밝게 바
 - `install-dark-theme.ps1` : 지정한 Eclipse에 플러그인을 넣어 주는 설치 스크립트
 - (별도 플러그인) `eclip.hscroll_1.0.0.jar` : 편집기·탐색기에서 Shift + 휠로 가로 스크롤, Ctrl + 휠로 빠른 세로 스크롤.
   다크 테마와 무관하게 따로 설치합니다. `README-가로스크롤.md` 참고
-- (별도 플러그인) `eclip.brackets_1.0.0.jar`, `eclip.indentguides_1.0.0.jar`, `eclip.recentfiles_1.0.0.jar`,
-  `eclip.minimap_1.0.0.jar` : 괄호 색, 들여쓰기 안내선, 최근 파일, 미니맵. `README-편집기플러그인.md` 참고
+- (별도 플러그인) `eclip.brackets_1.0.0.jar`, `eclip.indentguides_1.0.0.jar`, `eclip.members_1.0.0.jar`,
+  `eclip.recentfiles_1.0.0.jar`, `eclip.minimap_1.0.0.jar` : 괄호 색, 들여쓰기 안내선, 헤더 없는 멤버·매크로 색,
+  최근 파일, 미니맵. `README-편집기플러그인.md` 참고
 
 ---
 

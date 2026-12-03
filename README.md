@@ -2,8 +2,8 @@
 
 [English](#english) | 한국어
 
-CSS 테마가 없는 Eclipse 3.6.2(Helios, Windows 32bit)를 위한 플러그인 6종입니다.
-다크 테마, Shift 휠 가로 스크롤, 그리고 괄호 색·들여쓰기 안내선·최근 파일·미니맵 같은 편집기 플러그인입니다.
+CSS 테마가 없는 Eclipse 3.6.2(Helios, Windows 32bit)를 위한 플러그인 7종입니다.
+다크 테마, Shift 휠 가로 스크롤, 그리고 괄호 색·들여쓰기 안내선·헤더 없는 멤버 색·최근 파일·미니맵 같은 편집기 플러그인입니다.
 모두 `dropins` 폴더에 jar 하나씩만 넣으면 되고, 서로 독립이라 필요한 것만 골라 설치할 수 있습니다.
 Java 5 바이트코드로 빌드해서 Eclipse가 어떤 자바(5 ~ 21)로 돌아도 로드됩니다.
 
@@ -18,7 +18,8 @@ Java 5 바이트코드로 빌드해서 Eclipse가 어떤 자바(5 ~ 21)로 돌�
 | `eclip.intellijtheme_1.0.0.jar` | 다크 테마 (IntelliJ 다크 색) | [README-다크테마.md](dist/README-다크테마.md) |
 | `eclip.hscroll_1.0.0.jar` | Shift + 휠 가로 스크롤, Ctrl + 휠 빠른 세로 스크롤 | [README-가로스크롤.md](dist/README-가로스크롤.md) |
 | `eclip.brackets_1.0.0.jar` | 괄호 짝 색 구분 (무지개 괄호) | [README-편집기플러그인.md](dist/README-편집기플러그인.md) |
-| `eclip.indentguides_1.0.0.jar` | 들여쓰기 안내선 | [README-편집기플러그인.md](dist/README-편집기플러그인.md) |
+| `eclip.indentguides_1.0.0.jar` | 들여쓰기 안내선 (커서 블록 강조) | [README-편집기플러그인.md](dist/README-편집기플러그인.md) |
+| `eclip.members_1.0.0.jar` | 헤더 없이 C/C++ 멤버·매크로 색 | [README-편집기플러그인.md](dist/README-편집기플러그인.md) |
 | `eclip.recentfiles_1.0.0.jar` | 최근 파일 팝업 (`Ctrl+Alt+E`) | [README-편집기플러그인.md](dist/README-편집기플러그인.md) |
 | `eclip.minimap_1.0.0.jar` | 코드 미니맵 뷰 | [README-편집기플러그인.md](dist/README-편집기플러그인.md) |
 
@@ -52,14 +53,17 @@ Java 5 바이트코드로 빌드해서 Eclipse가 어떤 자바(5 ~ 21)로 돌�
 
 자세한 내용: [dist/README-가로스크롤.md](dist/README-가로스크롤.md)
 
-### 편집기 플러그인 4종 (따로 설치)
+### 편집기 플러그인 5종 (따로 설치)
 
 ![편집기 플러그인](dist/screenshots/editor-plugins.png)
 
-- **eclip.brackets (괄호 색):** `( ) [ ] { }`를 중첩 깊이마다 금색 → 분홍빛 보라 → 파랑 순으로 칠합니다(C, C++, Java 파일).
-  주석·문자열 안의 괄호는 세지 않고, 어두운 편집기에서는 밝은 색, 밝은 편집기에서는 진한 색을 씁니다.
+- **eclip.brackets (괄호 색):** `( ) [ ] { }`를 중첩 깊이마다 호박색 → 청보라 → 회청록 순으로 칠합니다(C, C++, Java 파일).
+  주석·문자열 안의 괄호는 세지 않습니다. 구문 색과 밝기를 맞추고 어느 구문 색과도 헷갈리지 않는 색으로 골랐습니다.
 - **eclip.indentguides (들여쓰기 안내선):** 들여쓰기 칸에 탭 폭마다 옅은 세로선을 그립니다(모든 텍스트 편집기).
-  빈 줄은 위아래 줄 중 작은 들여쓰기를 따라 선이 이어집니다.
+  빈 줄은 위아래 줄 중 작은 들여쓰기를 따라 선이 이어지고, 커서가 있는 블록의 선은 한 단계 밝게 그립니다.
+- **eclip.members (헤더 없는 멤버·매크로 색):** 헤더가 로컬에 없어 CDT가 구조체를 모를 때도, 코드 모양만 보고
+  `obj.field`·`p->field`의 멤버 이름에 필드 색, `MAX_LEN` 같은 대문자 이름에 매크로 색을 넣습니다(C, C++ 파일).
+  호출(`p->func(x)`), `ORDER_REQ *req`처럼 타입으로 쓰인 대문자 이름, 주석·문자열은 건드리지 않습니다.
 - **eclip.recentfiles (최근 파일):** `Ctrl+Alt+E` 또는 Navigate > Recent Files...로 최근에 연 파일 목록(최대 50개,
   워크스페이스마다 저장)을 띄웁니다. 글자를 치면 이름·폴더로 걸러지고, `Ctrl`을 누른 채 `E`를 반복하면
   `Ctrl+Tab`처럼 다음 파일로 넘어갑니다.
@@ -70,6 +74,10 @@ Java 5 바이트코드로 빌드해서 Eclipse가 어떤 자바(5 ~ 21)로 돌�
 |---|---|
 | ![최근 파일](dist/screenshots/recent-files.png) | ![미니맵](dist/screenshots/minimap.png) |
 
+헤더 없는 C 파일의 멤버·매크로 색과 커서 블록 안내선:
+
+![멤버·매크로 색](dist/screenshots/member-colors.png)
+
 자세한 내용: [dist/README-편집기플러그인.md](dist/README-편집기플러그인.md)
 
 ## 설치
@@ -79,7 +87,7 @@ Java 5 바이트코드로 빌드해서 Eclipse가 어떤 자바(5 ~ 21)로 돌�
    - 다크 테마: `eclip.intellijtheme_1.0.0.jar`
      (예전 이름 `eclip.darktheme_1.0.0.jar`가 dropins에 있으면 지웁니다. 같은 플러그인입니다)
    - 가로 스크롤: `eclip.hscroll_1.0.0.jar`
-   - 편집기 플러그인: `eclip.brackets_1.0.0.jar`, `eclip.indentguides_1.0.0.jar`,
+   - 편집기 플러그인: `eclip.brackets_1.0.0.jar`, `eclip.indentguides_1.0.0.jar`, `eclip.members_1.0.0.jar`,
      `eclip.recentfiles_1.0.0.jar`, `eclip.minimap_1.0.0.jar`
 3. 처음 한 번은 `eclipse.exe -clean`으로 실행합니다.
 
@@ -113,13 +121,14 @@ plugin/               다크 테마 플러그인 소스 (plugin.xml, MANIFEST.MF
 plugin-hscroll/       가로 스크롤 플러그인 소스
 plugin-brackets/      괄호 색 플러그인 소스
 plugin-indentguides/  들여쓰기 안내선 플러그인 소스
+plugin-members/       멤버·매크로 색 플러그인 소스
 plugin-recentfiles/   최근 파일 플러그인 소스
 plugin-minimap/       미니맵 플러그인 소스
 plugin-verify/        시험 전용 플러그인 (시험 화면, 색 덤프 등. 배포하지 않음)
 dist/                 배포 파일: jar, epf, 설치 스크립트, 사용 안내서, 스크린샷
 scripts/              빌드·시험·측정·배포 PowerShell 스크립트
 research/             조사용 스크립트와 SWT 프로브 소스 (probe-swt/, probe-plugin/)
-testproj/             시험에 쓰는 샘플 파일 (.java, .c, .cpp, .xsql 등)
+testproj/             시험에 쓰는 샘플 파일 (.java, .c, .cpp, .xsql, 헤더 없는 C 파일 등)
 NOTES.md              작업 노트: 조사 내용, 설계, 시험 방법과 결과
 ```
 
@@ -149,6 +158,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-plugin.ps1 `
 | `plugin-hscroll` | `eclip.hscroll_1.0.0.jar` |
 | `plugin-brackets` | `eclip.brackets_1.0.0.jar` |
 | `plugin-indentguides` | `eclip.indentguides_1.0.0.jar` |
+| `plugin-members` | `eclip.members_1.0.0.jar` |
 | `plugin-recentfiles` | `eclip.recentfiles_1.0.0.jar` |
 | `plugin-minimap` | `eclip.minimap_1.0.0.jar` |
 
@@ -187,15 +197,17 @@ ECJ로 `-source 1.5 -target 1.5` 컴파일하고(class 버전 49), ECJ가 없거
 | `-Declip.darkcells=off` | 표·트리 칸의 배경색, 칸 안의 입력 컨트롤 |
 | `-Declip.brackets=off` | 괄호 색 |
 | `-Declip.indentguides=off` | 들여쓰기 안내선 |
+| `-Declip.members=off` | 헤더 없는 멤버·매크로 색 |
+| `-Declip.members.macros=off` | 그중 대문자 매크로 색만 |
 
-가로 스크롤, 괄호 색, 들여쓰기 안내선, 최근 파일은 Window > Preferences > General > Startup and Shutdown에서도 끌 수 있습니다.
+가로 스크롤, 괄호 색, 들여쓰기 안내선, 멤버 색, 최근 파일은 Window > Preferences > General > Startup and Shutdown에서도 끌 수 있습니다.
 미니맵은 뷰를 닫으면 됩니다.
 
 ---
 
 ## English
 
-Six plugins for Eclipse 3.6.2 (Helios, Windows 32-bit), which predates the CSS theming added in Eclipse 4.x.
+Seven plugins for Eclipse 3.6.2 (Helios, Windows 32-bit), which predates the CSS theming added in Eclipse 4.x.
 Each plugin is a single jar you drop into the `dropins` folder. They are independent, so install only
 the ones you want. All are built as Java 5 bytecode, so they load whichever Java (5 to 21) runs Eclipse.
 
@@ -208,7 +220,8 @@ the ones you want. All are built as Java 5 bytecode, so they load whichever Java
 | `eclip.intellijtheme_1.0.0.jar` | Dark theme for the workbench, editors and views (IntelliJ's dark colours) |
 | `eclip.hscroll_1.0.0.jar` | Shift + wheel scrolls sideways; Ctrl + wheel scrolls vertically 5× faster |
 | `eclip.brackets_1.0.0.jar` | Rainbow brackets |
-| `eclip.indentguides_1.0.0.jar` | Indent guide lines |
+| `eclip.indentguides_1.0.0.jar` | Indent guide lines, the caret's block highlighted |
+| `eclip.members_1.0.0.jar` | C/C++ member and macro colours without headers |
 | `eclip.recentfiles_1.0.0.jar` | Recent Files pop-up (`Ctrl+Alt+E`) |
 | `eclip.minimap_1.0.0.jar` | Code minimap view |
 
@@ -250,10 +263,16 @@ preferences once. Colours you change afterwards are kept.
 
 ![Editor plugins](dist/screenshots/editor-plugins.png)
 
-- **eclip.brackets:** colours `( ) [ ] { }` by nesting depth (gold → pinkish purple → blue) in C, C++ and Java files.
-  Brackets in comments and strings are skipped; light colours on dark editors, deeper colours on light ones.
+- **eclip.brackets:** colours `( ) [ ] { }` by nesting depth (amber → blue-violet → grey-teal) in C, C++ and Java files.
+  Brackets in comments and strings are skipped. The colours match the brightness of the syntax colours and
+  are chosen not to be mistaken for any of them.
 - **eclip.indentguides:** a faint vertical line per indent level (tab width) in every text editor.
-  Blank lines continue the smaller indent of the lines around them.
+  Blank lines continue the smaller indent of the lines around them. The guide of the block holding the caret
+  is drawn one step brighter.
+- **eclip.members:** where the headers are not on the machine, so CDT cannot resolve structs, colours members
+  after `.`/`->` in the field colour and ALL_CAPS names in the macro colour, from the shape of the code alone
+  (C, C++ files). Calls (`p->func(x)`), ALL_CAPS names used as types (`ORDER_REQ *req`), comments and strings
+  are left alone.
 - **eclip.recentfiles:** `Ctrl+Alt+E` (or Navigate > Recent Files...) opens a list of recently opened files
   (up to 50, per workspace). Type to filter by name or folder; hold `Ctrl` and press `E` again to step
   through the list like `Ctrl+Tab`.
@@ -306,8 +325,10 @@ Add a line under `-vmargs` in `eclipse.ini`:
 | `-Declip.darkcells=off` | cell background colours and controls inside table/tree cells |
 | `-Declip.brackets=off` | rainbow brackets |
 | `-Declip.indentguides=off` | indent guides |
+| `-Declip.members=off` | member and macro colours without headers |
+| `-Declip.members.macros=off` | only the ALL_CAPS macro colour of it |
 
-Horizontal scrolling, brackets, indent guides and recent files can also be turned off in
+Horizontal scrolling, brackets, indent guides, member colours and recent files can also be turned off in
 Window > Preferences > General > Startup and Shutdown. Close the Minimap view to hide it.
 
 ### Repository layout
@@ -317,13 +338,14 @@ plugin/               dark theme plugin source (plugin.xml, MANIFEST.MF, src/)
 plugin-hscroll/       horizontal scroll plugin source
 plugin-brackets/      rainbow brackets plugin source
 plugin-indentguides/  indent guides plugin source
+plugin-members/       member colours plugin source
 plugin-recentfiles/   recent files plugin source
 plugin-minimap/       minimap plugin source
 plugin-verify/        test-only plugin (test views, colour dumps; not shipped)
 dist/                 release files: jars, epf, install script, guides, screenshots
 scripts/              PowerShell scripts for building, testing, measuring, deploying
 research/             investigation scripts and SWT probe sources
-testproj/             sample files used by the tests (.java, .c, .cpp, .xsql, ...)
+testproj/             sample files used by the tests (.java, .c, .cpp, .xsql, a C file without headers, ...)
 NOTES.md              work notes (Korean): findings, design, test method and results
 ```
 
@@ -345,7 +367,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-plugin.ps1 `
 ```
 
 The other `-PluginDir` / `-JarName` pairs are `plugin-brackets` / `eclip.brackets_1.0.0.jar`,
-`plugin-indentguides` / `eclip.indentguides_1.0.0.jar`, `plugin-recentfiles` / `eclip.recentfiles_1.0.0.jar`
+`plugin-indentguides` / `eclip.indentguides_1.0.0.jar`, `plugin-members` / `eclip.members_1.0.0.jar`, `plugin-recentfiles` / `eclip.recentfiles_1.0.0.jar`
 and `plugin-minimap` / `eclip.minimap_1.0.0.jar`.
 
 The build compiles with ECJ at `-source 1.5 -target 1.5` (class version 49) and falls back to
