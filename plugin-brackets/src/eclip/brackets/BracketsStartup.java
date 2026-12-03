@@ -11,7 +11,7 @@ import org.eclipse.ui.PlatformUI;
 
 /**
  * Rainbow brackets: in C, C++ and Java editors each bracket pair gets a colour by its
- * nesting depth (amber, blue-violet, grey-teal, repeating), so matching pairs are easy to see.
+ * nesting depth (amber, blue-violet, coral, repeating), so matching pairs are easy to see.
  *
  * <p>Off without removing the jar: Window &gt; Preferences &gt; General &gt; Startup and
  * Shutdown, or {@code -Declip.brackets=off}.</p>
@@ -22,15 +22,17 @@ public class BracketsStartup implements IStartup {
 	private static final String[] TYPES = { ".c", ".h", ".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx", ".inl", ".java" }; //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$ //$NON-NLS-5$ //$NON-NLS-6$ //$NON-NLS-7$ //$NON-NLS-8$ //$NON-NLS-9$ //$NON-NLS-10$
 
 	/**
-	 * On a dark editor: amber #E4A43C, blue-violet #B49CFC, grey-teal #94B2AC.
+	 * On a dark editor: amber #E4A43C, blue-violet #B49CFC, coral #FF9B9B.
 	 *
 	 * <p>About as bright as the syntax colours of the IntelliJ dark theme (contrast 7 to 8:1 on
-	 * #1E1F22, keywords 6:1), so brackets do not stand out more than the code, and each at least
-	 * 14 CIEDE2000 away from every syntax colour (nearest: macro olive 16.9, field pink 16.1,
-	 * number teal 14.1) and 27 from each other. The VS Code colours used before (#FFD700,
+	 * #1E1F22, keywords 6:1), so brackets do not stand out more than the code, with enough
+	 * chroma (40 or more) to stand apart from the plain text, and each at least 14 CIEDE2000
+	 * away from every syntax colour (nearest: macro olive 16.9, field pink 16.1, error red 14.7)
+	 * and 30 from each other. A grey-teal #94B2AC tried as the third had a chroma of 11 and
+	 * disappeared into the text (14 from #BCBEC4). The VS Code colours used before (#FFD700,
 	 * #DA70D6, #179FFF) reached 12:1, and the orchid was 6.6 from the field pink #C77DBB.</p>
 	 */
-	private static final RGB[] DARK = { new RGB(228, 164, 60), new RGB(180, 156, 252), new RGB(148, 178, 172) };
+	private static final RGB[] DARK = { new RGB(228, 164, 60), new RGB(180, 156, 252), new RGB(255, 155, 155) };
 	/** On a light editor: darker shades of the same three. */
 	private static final RGB[] LIGHT = { new RGB(175, 130, 0), new RGB(160, 50, 160), new RGB(0, 100, 200) };
 
