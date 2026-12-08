@@ -102,7 +102,7 @@ final class CompareTest {
 		return sb.toString();
 	}
 
-	/** Two-way: four changes (a changed pair of lines, a changed value, 1 line vs 2 lines, a change below the fold). */
+	/** Two-way: changed lines, a line only on the right (deletion), a line only on the left (addition), 1 line vs 2 lines, a change below the fold. */
 	static final String LEFT2 = join(new String[] {
 			"-- eclip compare test: left.sql", //$NON-NLS-1$
 			"select emp_no, emp_name", //$NON-NLS-1$
@@ -112,6 +112,7 @@ final class CompareTest {
 			" order by emp_no;", //$NON-NLS-1$
 			"", //$NON-NLS-1$
 			"select count(*) from dept;", //$NON-NLS-1$
+			"grant select on emp to app_user;", //$NON-NLS-1$ (only left: an addition)
 			"select max(sal) from emp;", //$NON-NLS-1$
 			"delete from tmp_emp where id = 1;", //$NON-NLS-1$
 			"commit;", //$NON-NLS-1$
@@ -126,6 +127,7 @@ final class CompareTest {
 			"  from emp", //$NON-NLS-1$
 			" where dept_no = 20", //$NON-NLS-1$
 			"   and status = 'A'", //$NON-NLS-1$
+			"   and retired = 'N'", //$NON-NLS-1$ (only right: a deletion)
 			" order by emp_no;", //$NON-NLS-1$
 			"", //$NON-NLS-1$
 			"select count(*) from dept;", //$NON-NLS-1$

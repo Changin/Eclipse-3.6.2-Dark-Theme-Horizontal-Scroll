@@ -315,6 +315,9 @@ public class DarkThemeStartup implements IStartup {
 	/** The selected row of trees and tables in IntelliJ's selection colour. */
 	private DarkSelection selection;
 
+	/** Two-way Text Compare: left (newer) side's changes green, right (older) side's red (-Declip.compareaddremove=off). */
+	private CompareColors compareColors;
+
 	/** Data key: composite that draws the frame of a borderless text box (a search box). */
 	private static final String FIELD_HOST = "eclip.darktheme.fieldHost"; //$NON-NLS-1$
 
@@ -599,6 +602,13 @@ public class DarkThemeStartup implements IStartup {
 				popups = null;
 			}
 		}
+		if (isOn("eclip.compareaddremove")) { //$NON-NLS-1$
+			try {
+				compareColors = new CompareColors(display); // needs org.eclipse.jface.text (optional)
+			} catch (Throwable t) {
+				compareColors = null;
+			}
+		}
 
 		display.addListener(SWT.Skin, new Listener() {
 			public void handleEvent(Event event) {
@@ -606,6 +616,14 @@ public class DarkThemeStartup implements IStartup {
 					Control c = (Control) event.widget;
 					if (c.isDisposed()) {
 						return;
+					}
+					if (compareColors != null && c instanceof StyledText) {
+						try {
+							// compare editors and compare dialogs (e.g. Replace With > Local History)
+							compareColors.watch((StyledText) c);
+						} catch (Throwable t) {
+							compareColors = null;
+						}
 					}
 					if (inWorkbenchWindow(c)) {
 						skinOne(c);

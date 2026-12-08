@@ -10,6 +10,7 @@ Require-Bundle: org.eclipse.ui,
  org.eclipse.core.runtime,
  org.eclipse.equinox.preferences,
  org.eclipse.swt,
- org.eclipse.ui.forms;resolution:=optional
+ org.eclipse.ui.forms;resolution:=optional,
+ org.eclipse.jface.text;resolution:=optional
 Import-Package: org.osgi.service.prefs
 Bundle-ActivationPolicy: lazy
